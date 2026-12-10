@@ -556,6 +556,50 @@
                 </a>
             </div>
             <!-- End Sitemap Testing Demo -->
+
+            <!-- Header Auth Demo -->
+            <div class="demo-card" style="--accent-color: #00897b;">
+                <span class="demo-icon">📨</span>
+                <h3>Request Header Authentication</h3>
+                <p>Pages unlock only when a fixed request header is sent, as a scanner's advanced config (custom headers) would send it. Without it every page returns 401 with a login wall.</p>
+                <div class="demo-credentials">
+                    <strong>Header:</strong> <code>x-demo-auth: header-pass</code>
+                </div>
+                <div class="demo-features">
+                    <ul>
+                        <li>Pages: <code>/header-auth</code>, <code>/page-1</code>, <code>/page-2</code></li>
+                        <li>Query params allowed, e.g. <code>?utm_source=x</code></li>
+                        <li>Same deliberate a11y issues on every page (<code>#authed-*</code> ids)</li>
+                        <li>A browser link sends no header, so this opens the login wall</li>
+                    </ul>
+                </div>
+                <a href="/header-auth" class="demo-btn" style="background:#00897b;">
+                    Launch Header Auth Demo →
+                </a>
+            </div>
+
+            <!-- Cookie Auth Demo -->
+            <div class="demo-card" style="--accent-color: #8d6e63;">
+                <span class="demo-icon">🍪</span>
+                <h3>Cookie Authentication</h3>
+                <p>Pages unlock only when a fixed cookie is present, as a scanner's advanced config (cookies) would set it. Without it every page returns 401 with a login wall.</p>
+                <div class="demo-credentials">
+                    <strong>Cookie:</strong> <code>demo_auth=cookie-pass</code>
+                </div>
+                <div class="demo-features">
+                    <ul>
+                        <li>Pages: <code>/cookie-auth</code>, <code>/page-1</code>, <code>/page-2</code></li>
+                        <li>Query params allowed, e.g. <code>?utm_source=x</code></li>
+                        <li>Same deliberate a11y issues on every page (<code>#authed-*</code> ids)</li>
+                    </ul>
+                </div>
+                <a href="/cookie-auth" class="demo-btn" style="background:#8d6e63;">
+                    Launch Cookie Auth Demo →
+                </a>
+                <div style="margin-top:0.7rem;">
+                    <button class="popup-btn" onclick="document.cookie='demo_auth=cookie-pass; path=/'; location.href='/cookie-auth';">🍪 Set cookie and open</button>
+                </div>
+            </div>
             <!-- PDF Links Card (Info Only) -->
             <div class="demo-card" style="--accent-color: #e84393;">
                 <span class="demo-icon">📄</span>
