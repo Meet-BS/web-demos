@@ -421,10 +421,11 @@ const authWallPage = (kind, hint) => `<!DOCTYPE html>
     <form><label for="pw">Password:</label> <input id="pw" type="password"></form>
 </body></html>`;
 
-// Same deliberate issues on every page, so a multi-page scan has repeats to dedup.
+// Same deliberate issues on every page, so a multi-page scan has repeats to dedup, plus one
+// image whose id comes from the URL (query included), so each page keeps an issue of its own.
 // Every offending element carries an `authed-` id: an issue targeting one proves the
 // scan saw the post-login page, since the login wall has none of them.
-const authedPage = (kind, page) => `<!DOCTYPE html>
+const authedPage = (kind, page, url) => `<!DOCTYPE html>
 <html lang="en"><head><title>${kind} Auth Secure${page}</title></head>
 <body style="font-family: Arial, sans-serif; padding: 50px;">
     <main>
@@ -434,6 +435,7 @@ const authedPage = (kind, page) => `<!DOCTYPE html>
         <section id="scoped-region">
             <h2>Account</h2>
             <img id="authed-img" src="/favicon.ico">
+            <img id="authed-page${url.replace(/[^a-z0-9]+/gi, '-')}" src="/favicon.ico">
             <input id="authed-nickname" type="text" placeholder="Nickname">
             <p id="authed-low-contrast" style="color:#bbb;background:#fff;">Low contrast account note</p>
             <p id="authed-over-image" style="color:#777;background:url(/favicon.ico) repeat;">Text over an image</p>
@@ -449,14 +451,14 @@ app.get(HEADER_COOKIE_AUTH_PAGES.map((p) => `/header-auth${p}`), (req, res) => {
     if (req.get(HEADER_AUTH.name) !== HEADER_AUTH.value) {
         return res.status(401).send(authWallPage('Header', `Send the ${HEADER_AUTH.name} request header.`));
     }
-    res.send(authedPage('Header', req.path.replace('/header-auth', '')));
+    res.send(authedPage('Header', req.path.replace('/header-auth', ''), req.originalUrl));
 });
 
 app.get(HEADER_COOKIE_AUTH_PAGES.map((p) => `/cookie-auth${p}`), (req, res) => {
     if (req.cookies[COOKIE_AUTH.name] !== COOKIE_AUTH.value) {
         return res.status(401).send(authWallPage('Cookie', `Send the ${COOKIE_AUTH.name} cookie.`));
     }
-    res.send(authedPage('Cookie', req.path.replace('/cookie-auth', '')));
+    res.send(authedPage('Cookie', req.path.replace('/cookie-auth', ''), req.originalUrl));
 });
 
 // =============================================================================
