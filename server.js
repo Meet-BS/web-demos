@@ -422,6 +422,8 @@ const authWallPage = (kind, hint) => `<!DOCTYPE html>
 </body></html>`;
 
 // Same deliberate issues on every page, so a multi-page scan has repeats to dedup.
+// Every offending element carries an `authed-` id: an issue targeting one proves the
+// scan saw the post-login page, since the login wall has none of them.
 const authedPage = (kind, page) => `<!DOCTYPE html>
 <html lang="en"><head><title>${kind} Auth Secure${page}</title></head>
 <body style="font-family: Arial, sans-serif; padding: 50px;">
@@ -431,13 +433,14 @@ const authedPage = (kind, page) => `<!DOCTYPE html>
         <nav>${HEADER_COOKIE_AUTH_PAGES.map((p) => `<a href="/${kind.toLowerCase()}-auth${p}">Page${p || ' home'}</a>`).join(' | ')}</nav>
         <section id="scoped-region">
             <h2>Account</h2>
-            <img src="/favicon.ico">
-            <input type="text" placeholder="Nickname">
-            <p style="color:#bbb;background:#fff;">Low contrast account note</p>
+            <img id="authed-img" src="/favicon.ico">
+            <input id="authed-nickname" type="text" placeholder="Nickname">
+            <p id="authed-low-contrast" style="color:#bbb;background:#fff;">Low contrast account note</p>
+            <p id="authed-over-image" style="color:#777;background:url(/favicon.ico) repeat;">Text over an image</p>
         </section>
         <section id="outside-region">
             <h2>Help</h2>
-            <button type="button"></button>
+            <button id="authed-empty-button" type="button"></button>
         </section>
     </main>
 </body></html>`;
