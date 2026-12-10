@@ -403,7 +403,61 @@ app.get('/basic-auth/health', (req, res) => {
 });
 
 // =============================================================================
-// FORM AUTH DEMO - Embedded Implementation  
+// HEADER / COOKIE AUTH DEMOS - a fixed request header or cookie is the credential,
+// as a scanner's advanced config (custom headers / cookies) would send it.
+// Distinct values per route so one config cannot unlock the other.
+// =============================================================================
+
+const HEADER_AUTH = { name: 'x-demo-auth', value: 'header-pass' };
+const COOKIE_AUTH = { name: 'demo_auth', value: 'cookie-pass' };
+const HEADER_COOKIE_AUTH_PAGES = ['', '/page-1', '/page-2'];
+
+// Login wall: no Logout, a labelled Password field is the anonymous marker.
+const authWallPage = (kind, hint) => `<!DOCTYPE html>
+<html lang="en"><head><title>${kind} Authentication Required</title></head>
+<body style="font-family: Arial, sans-serif; text-align: center; padding: 50px;">
+    <h1>🔐 ${kind} Authentication Required</h1>
+    <p>${hint}</p>
+    <form><label for="pw">Password:</label> <input id="pw" type="password"></form>
+</body></html>`;
+
+// Same deliberate issues on every page, so a multi-page scan has repeats to dedup.
+const authedPage = (kind, page) => `<!DOCTYPE html>
+<html lang="en"><head><title>${kind} Auth Secure${page}</title></head>
+<body style="font-family: Arial, sans-serif; padding: 50px;">
+    <main>
+        <h1>✅ ${kind} Authenticated${page}</h1>
+        <button type="button">Logout</button>
+        <nav>${HEADER_COOKIE_AUTH_PAGES.map((p) => `<a href="/${kind.toLowerCase()}-auth${p}">Page${p || ' home'}</a>`).join(' | ')}</nav>
+        <section id="scoped-region">
+            <h2>Account</h2>
+            <img src="/favicon.ico">
+            <input type="text" placeholder="Nickname">
+            <p style="color:#bbb;background:#fff;">Low contrast account note</p>
+        </section>
+        <section id="outside-region">
+            <h2>Help</h2>
+            <button type="button"></button>
+        </section>
+    </main>
+</body></html>`;
+
+app.get(HEADER_COOKIE_AUTH_PAGES.map((p) => `/header-auth${p}`), (req, res) => {
+    if (req.get(HEADER_AUTH.name) !== HEADER_AUTH.value) {
+        return res.status(401).send(authWallPage('Header', `Send the ${HEADER_AUTH.name} request header.`));
+    }
+    res.send(authedPage('Header', req.path.replace('/header-auth', '')));
+});
+
+app.get(HEADER_COOKIE_AUTH_PAGES.map((p) => `/cookie-auth${p}`), (req, res) => {
+    if (req.cookies[COOKIE_AUTH.name] !== COOKIE_AUTH.value) {
+        return res.status(401).send(authWallPage('Cookie', `Send the ${COOKIE_AUTH.name} cookie.`));
+    }
+    res.send(authedPage('Cookie', req.path.replace('/cookie-auth', '')));
+});
+
+// =============================================================================
+// FORM AUTH DEMO - Embedded Implementation
 // =============================================================================
 
 const requireFormAuth = (req, res, next) => {
