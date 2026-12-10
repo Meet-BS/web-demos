@@ -275,7 +275,7 @@ app.get('/basic-auth', (req, res) => {
                     .demo-credentials { background:#e3f2fd;padding:16px 20px;border-radius:8px;margin:20px 0; text-align:left; }
                     .demo-credentials ul { list-style:disc inside; margin:0; padding:0; }
                 </style>
-            </head>
+            ${demoHead('red')}</head>
             <body>
                 <div class="container">
                     <h2>🔐 Authentication Required</h2>
@@ -303,7 +303,7 @@ app.get('/basic-auth', (req, res) => {
         return res.send(`
             <!DOCTYPE html>
             <html>
-            <head><title>Basic Auth Secure</title></head>
+            <head><title>Basic Auth Secure</title>${demoHead('red')}</head>
             <body style="font-family: Arial, sans-serif; text-align: center; padding: 50px; background: #f5f5f5;">
                 <div class="container" style="max-width: 400px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
                     <h2>✅ Authenticated!</h2>
@@ -359,7 +359,7 @@ app.get('/basic-auth', (req, res) => {
                 .demo-credentials { background:#e3f2fd;padding:16px 20px;border-radius:8px;margin:20px 0; text-align:left; }
                 .demo-credentials ul { list-style:disc inside; margin:0; padding:0; }
             </style>
-            </head>
+            ${demoHead('red')}</head>
             <body>
                 <div class="container">
                     <h2>❌ Invalid Credentials</h2>
@@ -388,7 +388,7 @@ app.post('/basic-auth/logout', (req, res) => {
     res.status(401).send(`
         <!DOCTYPE html>
         <html>
-        <head><title>Logged Out</title></head>
+        <head><title>Logged Out</title>${demoHead('red')}</head>
         <body style="font-family: Arial, sans-serif; text-align: center; padding: 50px;">
             <h2>👋 Logged Out Successfully</h2>
             <p>You have been logged out. Refresh the page to login again.</p>
@@ -412,9 +412,15 @@ const HEADER_AUTH = { name: 'x-demo-auth', value: 'header-pass' };
 const COOKIE_AUTH = { name: 'demo_auth', value: 'cookie-pass' };
 const HEADER_COOKIE_AUTH_PAGES = ['', '/page-1', '/page-2'];
 
+// Shared look (favicon, fonts, css/demos.css, frosted cards, page neon). <head> only: never add body markup for looks.
+const demoHead = (accent) => '<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">'
+    + '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Poppins:wght@400;500;600&display=swap">'
+    + `<link rel="stylesheet" href="/css/demos.css"><script src="/js/frost.js" defer></script><style>:root { --accent: var(--${accent}); }</style>`;
+const gateAccent = (kind) => (kind === 'Header' ? 'lime' : 'yellow');
+
 // Login wall: no Logout, a labelled Password field is the anonymous marker.
 const authWallPage = (kind, hint) => `<!DOCTYPE html>
-<html lang="en"><head><title>${kind} Authentication Required</title></head>
+<html lang="en"><head><title>${kind} Authentication Required</title>${demoHead(gateAccent(kind))}</head>
 <body style="font-family: Arial, sans-serif; text-align: center; padding: 50px;">
     <h1>🔐 ${kind} Authentication Required</h1>
     <p>${hint}</p>
@@ -426,7 +432,7 @@ const authWallPage = (kind, hint) => `<!DOCTYPE html>
 // Every offending element carries an `authed-` id: an issue targeting one proves the
 // scan saw the post-login page, since the login wall has none of them.
 const authedPage = (kind, page, url) => `<!DOCTYPE html>
-<html lang="en"><head><title>${kind} Auth Secure${page}</title></head>
+<html lang="en"><head><title>${kind} Auth Secure${page}</title>${demoHead(gateAccent(kind))}</head>
 <body style="font-family: Arial, sans-serif; padding: 50px;">
     <main>
         <h1>✅ ${kind} Authenticated${page}</h1>
@@ -538,7 +544,7 @@ app.get('/form-auth/health', (req, res) => {
 });
 
 // =============================================================================
-// OTP AUTH DEMO - Login + OTP verification flow (CN-2966)
+// OTP AUTH DEMO - Login + OTP verification flow
 // =============================================================================
 
 const OTP_CODE = '123456';
@@ -705,7 +711,7 @@ app.post('/dlink-auth/logout', (req, res) => {
 });
 
 // =============================================================================
-// STATIC OTP MULTIPAGE AUTH DEMO (A11Y-13499) - Nest Pensions-style flow
+// STATIC OTP MULTIPAGE AUTH DEMO - Nest Pensions-style flow
 //   Page 1) Username + password, "Log in to my account"
 //   Page 2) Radio: send code by email / SMS, then Continue
 //   Page 3) Six single-digit boxes, auto-advance, auto-submit (no button)

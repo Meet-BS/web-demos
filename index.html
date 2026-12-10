@@ -5,750 +5,593 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Web Demos - Authentication & UI Examples</title>
+    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+    <script src="/js/frost.js" defer></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Poppins:wght@400;500;600;700&display=swap">
+    <!-- ponytail: scanner tests drive this page by structure. Keep `body > div > div.demos-grid >
+         div.demo-card.{form,simple,multipage} > a` (the first direct <a> is the launch link) and
+         every href, or Central Scanner dynamic-login and crawler suites break. -->
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        :root {
+            --ink: #0d0c10;
+            --paper: #fffdf7;
+            --wall: #1b1a20;
+            --muted: #4a4652;
+            --pink: #ff2e93;
+            --cyan: #00e0ff;
+            --mint: #19f5a8;
+            --yellow: #ffd60a;
+            --orange: #ff8a00;
+            --lime: #b8ff1f;
+            --purple: #a46bff;
+            --red: #ff4d5e;
+            --font: Poppins, -apple-system, "Segoe UI", sans-serif;
+            --display: Bangers, Impact, "Arial Black", sans-serif;
+            --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
         }
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 2rem 1rem;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        @property --frost { syntax: '*'; inherits: false; }  /* only the card itself opts in, not its children */
+        html { scroll-behavior: smooth; background: linear-gradient(rgba(13, 12, 16, .35), rgba(13, 12, 16, .35)), url("/img/wall.webp") top center / max(100%, 1200px) auto repeat-y, var(--wall); }
+        body { color: var(--ink); font: 15px/1.6 var(--font); }
+        /* The painted wall stays put while the posters scroll over it. */
 
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
+        /* Header: a black street sign */
+        .site-header { padding: 1.25rem 1.5rem 0; background: var(--ink); border-bottom: 3px solid var(--pink); text-align: center; }
+        .brand { display: inline-flex; align-items: center; gap: .9rem; color: #fff; font: 400 1.9rem/1 var(--display); letter-spacing: .06em; }
+        .brand .mark {
+            display: grid; place-items: center; width: 58px; height: 58px;
+            background: var(--pink); color: var(--ink); border: 3px solid #fff;
+            border-radius: 46% 54% 42% 58% / 55% 45% 55% 45%;
+            box-shadow: 4px 4px 0 var(--cyan); transform: rotate(-8deg);
+            font-size: 1.7rem; letter-spacing: 0;
         }
-
-        .header {
-            text-align: center;
-            color: white;
-            margin-bottom: 3rem;
+        .site-nav {
+            margin-top: 1rem; padding: .75rem 0;
+            border-top: 1px solid rgba(255, 255, 255, .14);
+            display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem 2rem;
         }
+        .site-nav a { color: #fff; text-decoration: none; font: 400 1.2rem var(--display); letter-spacing: .08em; }
+        .site-nav a:hover { color: var(--yellow); text-decoration: underline wavy var(--pink) 2px; text-underline-offset: 6px; }
 
-        .header h1 {
-            font-size: 3.5rem;
-            margin-bottom: 1rem;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        .container { padding: 0 1.5rem 3rem; }
+
+        /* Hero: the mural, shaded on the left so the copy stays readable */
+        .hero {
+            position: relative; overflow: hidden; margin: 0 -1.5rem;
+            min-height: 620px; display: flex; align-items: center;
         }
-
-        .header p {
-            font-size: 1.3rem;
-            opacity: 0.9;
-            max-width: 600px;
-            margin: 0 auto;
-            line-height: 1.6;
+        .hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(13, 12, 16, .93) 0, rgba(13, 12, 16, .86) 700px, rgba(13, 12, 16, 0) 1000px); -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
+        .hero::after {
+            content: ""; position: absolute; inset: 0; opacity: .35;
+            background: radial-gradient(var(--pink) 1.4px, transparent 1.7px) 0 0 / 11px 11px;
+            -webkit-mask-image: linear-gradient(90deg, #000, transparent 640px); mask-image: linear-gradient(90deg, #000, transparent 640px);
         }
-
-        .demos-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-            gap: 2rem;
-            margin-bottom: 3rem;
+        .hero-copy { position: relative; z-index: 1; max-width: 46rem; padding: 3rem 4rem; color: #fff; animation: rise .6s ease-out both; }
+        .hero h1 { text-wrap: balance; font: 400 clamp(2.8rem, 6.4vw, 5rem)/.95 var(--display); letter-spacing: .02em; text-shadow: -3px -2px 0 var(--cyan), 4px 3px 0 var(--pink); }
+        .hero p { margin-top: 1.1rem; max-width: 30rem; font-size: 1.02rem; color: #f2eff7; }
+        .hero .cta {
+            display: inline-block; margin-top: 1.75rem; padding: .7rem 1.6rem .55rem;
+            background: var(--yellow); color: var(--ink); border: 3px solid var(--ink); border-radius: 3px;
+            box-shadow: 5px 5px 0 var(--pink); transform: rotate(-2deg);
+            font: 400 1.4rem/1 var(--display); letter-spacing: .08em; text-decoration: none;
+            transition: transform .15s ease, box-shadow .15s ease;
         }
+        .hero .cta:hover { transform: rotate(-2deg) translate(-2px, -2px); box-shadow: 8px 8px 0 var(--pink); }
 
+        @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+        /* Section titles: stickers slapped on the wall */
+        h2 {
+            display: table; margin: 3.5rem 0 1.9rem; padding: .55rem 1.1rem .6rem;
+            background: var(--ink); color: var(--h, var(--yellow)); border: 3px solid #fff;
+            box-shadow: 6px 6px 0 var(--hs, var(--pink)); transform: rotate(-1.5deg);
+            font: 400 2.1rem/1 var(--display); letter-spacing: .05em; scroll-margin-top: 1rem;
+        }
+        h2:nth-of-type(5n+2) { --h: var(--mint); --hs: var(--purple); transform: rotate(1deg); }
+        h2:nth-of-type(5n+3) { --h: var(--pink); --hs: var(--cyan); transform: rotate(-.5deg); }
+        h2:nth-of-type(5n+4) { --h: var(--cyan); --hs: var(--orange); transform: rotate(1.5deg); }
+        h2:nth-of-type(5n) { --h: var(--lime); --hs: var(--red); transform: rotate(-1deg); }
+        h2 span { display: block; margin-top: .4rem; font: 500 .82rem/1.4 var(--font); letter-spacing: 0; color: #fff; }
+
+        .demos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 2.75rem 2rem; padding-right: .6rem; }
+
+        /* Each demo is a poster taped to the wall, in its own neon (--c, set on the card).
+           The launch <a> stays a direct child of .demo-card (see note in <head>); its ::before
+           covers the image, so clicking the image opens the demo too. Never transform or position
+           that <a>: it would become the ::before's containing block and the image would stop clicking. */
         .demo-card {
-            background: white;
-            border-radius: 15px;
-            padding: 2.5rem;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            position: relative;
-            overflow: hidden;
+            position: relative; display: flex; flex-direction: column; gap: .8rem;
+            padding: .8rem .8rem 1rem; --frost: 1; background: linear-gradient(rgb(255 253 247 / .3), rgb(255 253 247 / .3)), url("/img/wall-frost.webp") var(--fx, 0) var(--fy, 0) / var(--fw, 100vw) auto repeat-y, #c9b8c8;
+            text-shadow: 0 0 1px #fff, 0 0 3px rgb(255 255 255 / .9), 0 0 6px rgb(255 255 255 / .6); --muted: #2a2730;
+            border: 3px solid var(--ink); border-radius: 3px;
+            box-shadow: 8px 8px 0 var(--c, var(--pink)), 8px 8px 0 3px var(--ink);
+            transform: rotate(var(--tilt, 0deg)); transition: transform .2s ease, box-shadow .2s ease;
+        }
+        /* The halo is for dark text on the see-through card; filled chips and buttons have their own backgrounds. */
+        .demo-card code, .demo-card .route, .demo-card > a, .demo-card button { text-shadow: none; }
+        .demo-card:nth-child(4n+1) { --tilt: -.8deg; }
+        .demo-card:nth-child(4n+2) { --tilt: .6deg; }
+        .demo-card:nth-child(4n+3) { --tilt: -.3deg; }
+        .demo-card:nth-child(4n) { --tilt: 1deg; }
+        .demo-card:hover, .demo-card:focus-within { transform: translate(-3px, -3px); box-shadow: 11px 11px 0 var(--c, var(--pink)), 11px 11px 0 3px var(--ink); }
+        .demo-card::after {
+            content: ""; position: absolute; top: -13px; left: 50%; width: 88px; height: 24px; pointer-events: none;
+            background: rgba(255, 255, 255, .62); border: 1px solid rgba(13, 12, 16, .18); transform: translateX(-50%) rotate(-4deg);
+        }
+        .media { aspect-ratio: 4 / 3; overflow: hidden; border: 3px solid var(--ink); border-radius: 2px; background: var(--wall); }
+        .media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s ease; }
+        .demo-card:hover .media img { transform: scale(1.05); }
+
+        h3 { display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap; font: 400 1.8rem/1.05 var(--display); letter-spacing: .04em; }
+        .info p { margin-top: .3rem; color: var(--ink); font-size: .95rem; font-weight: 500; line-height: 1.5; }
+        .route {
+            display: inline-block; margin-top: .5rem !important; padding: .05rem .5rem;
+            background: var(--c, var(--pink)); color: var(--ink) !important; border: 2px solid var(--ink);
+            font: 600 .8rem var(--mono) !important; transform: rotate(-1deg);
         }
 
-        .demo-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 5px;
-            background: var(--accent-color);
-        }
+        .status-indicator { font: 600 .8rem var(--font); letter-spacing: 0; color: var(--ink); white-space: nowrap; }
+        .status-indicator::before { content: "● "; }
+        .status-indicator.ok::before { color: #0f9f55; }
+        .status-indicator.warn::before { color: #d97a00; }
 
-        .demo-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.15);
-        }
+        .detail { background: rgb(243 240 232 / .4); border: 2px dashed var(--ink); border-radius: 2px; padding: .75rem .9rem; font-size: .82rem; }
+        .detail dt { font: 400 1.15rem/1.2 var(--display); letter-spacing: .08em; }
+        .detail dd + dt { margin-top: .55rem; }
+        .detail ul { list-style: none; }
+        code { font: .78rem var(--mono); background: var(--ink); color: #fff; padding: .05rem .35rem; border-radius: 2px; }
+        .detail code { white-space: nowrap; }
+        .creds { width: 100%; margin-top: .35rem; border-collapse: collapse; font: .92rem/1.45 var(--mono); }
+        .creds th { padding-bottom: .3rem; text-align: left; font: 600 .8rem var(--font); color: var(--muted); }
+        .creds td { padding: .4rem 0; border-top: 2px dotted #cfc9bd; vertical-align: top; word-break: break-all; }
+        .creds td:first-child:not(:last-child) { width: 52%; padding-right: .75rem; font-weight: 700; }
 
-        .demo-card.basic {
-            --accent-color: #28a745;
+        .demo-card > a {
+            margin-top: auto;
+            display: flex; justify-content: center; align-items: center; gap: .5rem;
+            min-height: 46px; padding: .5rem 1rem .4rem;
+            background: var(--c, var(--pink)); color: var(--ink);
+            border: 3px solid var(--ink); border-radius: 3px; box-shadow: 4px 4px 0 var(--ink);
+            font: 400 1.35rem/1 var(--display); letter-spacing: .08em; text-decoration: none;
+            transition: background-color .15s ease, color .15s ease, box-shadow .15s ease;
         }
+        .demo-card > a::after { content: "→"; font: 600 1.1rem var(--font); transition: transform .2s ease; }
+        .demo-card > a:hover { background: var(--ink); color: var(--c, var(--pink)); }
+        .demo-card > a:active { box-shadow: 1px 1px 0 var(--ink); }
+        .demo-card > a:hover::after { transform: translateX(3px); }
+        .demo-card > a::before { content: ""; position: absolute; inset: .8rem .8rem auto; aspect-ratio: 4 / 3; }
 
-        .demo-card.form {
-            --accent-color: #ff6b6b;
+        .alt-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; margin-top: -.2rem; }
+        .alt-actions a, .alt-actions button {
+            display: inline-flex; align-items: center; min-height: 32px;
+            font: 600 .82rem var(--font); color: var(--ink); background: none; border: 0; cursor: pointer;
+            text-decoration: underline wavy var(--ink) 1px; text-underline-offset: 5px;
         }
+        .alt-actions a:hover, .alt-actions button:hover { text-decoration-color: var(--c, var(--pink)); text-decoration-thickness: 3px; }
 
-        .demo-card.blocking {
-            --accent-color: #f39c12;
+        .doc-links { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+        .doc-links a { color: var(--ink); font-weight: 600; text-underline-offset: 3px; }
+
+        a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 7px var(--yellow); }
+
+        footer {
+            margin-top: 4rem; padding: 2rem 1.5rem; background: var(--ink); border-top: 3px solid var(--pink);
+            display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1.5rem; font-size: .85rem; color: #d9d6e0;
         }
+        footer a { color: var(--yellow); text-underline-offset: 3px; }
 
-        .demo-card.multipage {
-            --accent-color: #9b59b6;
-        }
-
-        .demo-card.simple {
-            --accent-color: #ff9800;
-        }
-
-        .demo-card.slow {
-            --accent-color: #3498db;
-        }
-
-        .demo-icon {
-            font-size: 4rem;
-            margin-bottom: 1.5rem;
-            display: block;
-        }
-
-        .demo-card h3 {
-            color: #333;
-            font-size: 1.8rem;
-            margin-bottom: 1rem;
-        }
-
-        .demo-card p {
-            color: #666;
-            line-height: 1.6;
-            margin-bottom: 1.5rem;
-        }
-
-        .demo-features {
-            margin-bottom: 2rem;
-        }
-
-        .demo-features ul {
-            list-style: none;
-            margin: 0;
-            padding: 0;
-        }
-
-        .demo-features li {
-            padding: 0.3rem 0;
-            color: #555;
-            font-size: 0.9rem;
-        }
-
-        .demo-features li:before {
-            content: "✓";
-            color: var(--accent-color);
-            font-weight: bold;
-            margin-right: 0.5rem;
-        }
-
-        .demo-credentials {
-            background: #f8f9fa;
-            padding: 1rem;
-            border-radius: 8px;
-            margin-bottom: 1.5rem;
-            border-left: 4px solid var(--accent-color);
-            font-size: 0.9rem;
-        }
-
-        .demo-credentials strong {
-            color: #333;
-        }
-
-        .demo-btn {
-            display: inline-block;
-            background: var(--accent-color);
-            color: white;
-            text-decoration: none;
-            padding: 1rem 2rem;
-            border-radius: 10px;
-            font-weight: 600;
-            transition: all 0.3s ease;
-            width: 100%;
-            text-align: center;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-            margin-top: 1.5rem;
-        }
-
-        .demo-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-            filter: brightness(110%);
-        }
-
-        .status-indicator {
-            display: none;
-        }
-
-        /* Popup button */
-        .popup-btn {
-            background: #6c5ce7;
-            border: none;
-            cursor: pointer;
-            font-size: 1rem;
-            font-family: inherit;
-            color: white;
-            display: inline-block;
-            padding: 1rem 2rem;
-            border-radius: 10px;
-            font-weight: 600;
-            transition: all 0.3s ease;
-            width: 100%;
-            text-align: center;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-        }
-
-        .popup-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-            filter: brightness(110%);
-        }
-
-        /* Toast notifications */
         .toast {
-            position: fixed;
-            bottom: 2rem;
-            right: 2rem;
-            max-width: 380px;
-            padding: 1rem 1.5rem;
-            border-radius: 10px;
-            color: white;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            font-size: 0.95rem;
-            line-height: 1.5;
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
-            cursor: pointer;
-            z-index: 9999;
-            transform: translateY(120%);
-            opacity: 0;
-            transition: transform 0.4s ease, opacity 0.4s ease;
+            position: fixed; bottom: 1.5rem; right: 1.5rem; max-width: 360px;
+            padding: .85rem 1.1rem; border-radius: 3px;
+            background: var(--ink); color: #fff;
+            border: 3px solid var(--tone, var(--mint)); box-shadow: 5px 5px 0 var(--tone, var(--mint));
+            font: .88rem/1.5 var(--font); cursor: pointer; z-index: 9999;
+            opacity: 0; transform: translateY(8px); transition: opacity .2s ease, transform .2s ease;
+        }
+        .toast.toast-show { opacity: 1; transform: none; }
+        .toast-success { --tone: var(--mint); }
+        .toast-error { --tone: var(--red); }
+        .toast-warning { --tone: var(--yellow); }
+
+        @media (max-width: 760px) {
+            .hero { min-height: 440px; }
+            .hero::before { background: rgba(13, 12, 16, .86); -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+            .hero-copy { padding: 2.25rem 1.5rem; }
+            .site-nav { gap: .25rem 1.25rem; }
+            h2 { font-size: 1.75rem; }
         }
 
-        .toast.toast-show {
-            transform: translateY(0);
-            opacity: 1;
-        }
-
-        .toast-success { background: #00b894; }
-        .toast-error   { background: #d63031; }
-        .toast-warning { background: #e17055; }
-
-        @media (max-width: 768px) {
-            .header h1 {
-                font-size: 2.5rem;
-            }
-
-            .demos-grid {
-                grid-template-columns: 1fr;
-                gap: 1.5rem;
-            }
-
-            .demo-card {
-                padding: 2rem;
-            }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after { transition: none !important; animation: none !important; }
         }
     </style>
 </head>
 
 <body>
+
+    <header class="site-header">
+        <span class="brand">Web <span class="mark" aria-hidden="true">WD</span> Demos</span>
+        <nav class="site-nav" aria-label="Sections">
+            <a href="#logins">Logins</a>
+            <a href="#codes">One-time codes</a>
+            <a href="#gates">Header &amp; cookie</a>
+            <a href="#behaviour">Page behaviour</a>
+            <a href="#files">Sitemaps &amp; PDFs</a>
+        </nav>
+    </header>
+
     <div class="container">
-        <div class="header">
-            <h1>🚀 Web Demos</h1>
-            <p>Demo pages for testing of features on Central scanner</p>
+        <div class="hero">
+            <div class="hero-copy">
+                <h1>With great pages come great test cases</h1>
+                <p>You shall not pass… without a password</p>
+                <a class="cta" href="#logins">Browse demos</a>
+            </div>
         </div>
 
+
+        <h2 id="logins">Logins<span>Username and password forms, with a protected PDF behind each.</span></h2>
         <div class="demos-grid">
-            <!-- Basic Auth Demo -->
-            <div class="demo-card basic">
-                <div class="status-indicator">Port 3001</div>
-                <span class="demo-icon">🔐</span>
-                <h3>Basic Authentication</h3>
-                <p>HTTP Basic Authentication using browser-native login dialogs. Simple and effective for admin panels
-                    and development environments.</p>
-
-                <div class="demo-credentials">
-                    <strong>Demo Credentials:</strong><br>
-                    <ul style="margin:0;padding-left:1.2em;">
-                        <li><b>admin</b> / admin</li>
-                        <li><b>test@meet.com</b> / Meet@123</li>
-                        <li><b>meetUser#</b> / meetPass</li>
-                        <li><b>Meet</b> / <code>(^ O^)!"#$%&amp;'*+,-./:;&lt;=&gt;?@[\]_`{|}~</code></li>
-                    </ul>
+            <div class="demo-card basic" style="--c: var(--red)">
+                <div class="media"><img src="/img/basic.webp" alt="" width="400" height="300" loading="lazy"></div>
+                <div class="info">
+                    <h3>Basic Authentication <span class="status-indicator" data-health="/basic-auth/health">checking</span></h3>
+                    <p>HTTP Basic Auth through the browser's native login dialog, with retry and logout.</p>
+                    <p class="route">/basic-auth</p>
                 </div>
-
-                <div class="demo-features">
-                    <ul>
-                        <li>Browser-native authentication dialog</li>
-                        <li>No custom login forms needed</li>
-                        <li>Automatic retry on failure</li>
-                        <li>Logout & redo functionality</li>
-                        <li><b>PDF available after login</b></li>
-                    </ul>
-                </div>
-
-                <a href="/basic-auth/" class="demo-btn">
-                    Launch Basic Auth Demo →
-                </a>
-                <div style="margin-top:0.7rem;"><a href="/iframe-demo.html?url=basic-auth/" class="demo-btn"
-                        style="background:#1976D2;">Open in Iframe (Isolated)</a></div>
-                <div style="margin-top:0.7rem;">
-                    <button onclick="openPopup('/basic-auth/', 'Basic Auth', '/basic-auth/api/auth-status')" class="popup-btn">🪟 Open Popup Window</button>
+                <dl class="detail">
+                    <dt>Credentials</dt>
+                    <dd>
+                        <table class="creds">
+                            <thead><tr><th>Username</th><th>Password</th></tr></thead>
+                            <tbody>
+                                <tr><td>admin</td><td>admin</td></tr>
+                                <tr><td>test@meet.com</td><td>Meet@123</td></tr>
+                                <tr><td>meetUser#</td><td>meetPass</td></tr>
+                                <tr><td>Meet</td><td>(^ O^)!"#$%&amp;'*+,-./:;&lt;=&gt;?@[\]_`{|}~</td></tr>
+                            </tbody>
+                        </table>
+                    </dd>
+                </dl>
+                <a href="/basic-auth/" class="demo-btn">Open demo</a>
+                <div class="alt-actions">
+                    <a href="/iframe-demo.html?url=basic-auth/">Open in iframe</a>
+                    <button onclick="openPopup('/basic-auth/', 'Basic Auth', '/basic-auth/api/auth-status')" class="popup-btn">Open in popup</button>
                 </div>
             </div>
 
-            <!-- Form Auth Demo -->
-            <div class="demo-card form">
-                <div class="status-indicator">Port 3002</div>
-                <span class="demo-icon">📝</span>
-                <h3>Form Authentication</h3>
-                <p>Custom login forms with session management. Full control over styling and user experience with proper
-                    logout functionality.</p>
-
-                <div class="demo-credentials">
-                    <strong>Demo Credentials:</strong><br>
-                    <ul style="margin:0;padding-left:1.2em;">
-                        <li><b>admin</b> / admin</li>
-                        <li><b>test@meet.com</b> / Meet@123</li>
-                        <li><b>meetUser#</b> / meetPass</li>
-                        <li><b>Meet</b> / <code>(^ O^)!"#$%&amp;'*+,-./:;&lt;=&gt;?@[\]_`{|}~</code></li>
-                    </ul>
+            <div class="demo-card form" style="--c: var(--mint)">
+                <div class="media"><img src="/img/form.webp" alt="" width="400" height="300" loading="lazy"></div>
+                <div class="info">
+                    <h3>Form Authentication <span class="status-indicator" data-health="/form-auth/health">checking</span></h3>
+                    <p>A custom login form backed by a session cookie, with logout.</p>
+                    <p class="route">/form-auth</p>
                 </div>
-
-                <div class="demo-features">
-                    <ul>
-                        <li>Custom styled login forms</li>
-                        <li>Session-based authentication</li>
-                        <li>Multiple user accounts</li>
-                        <li>Secure logout functionality</li>
-                        <li><b>PDF available after login</b></li>
-                    </ul>
-                </div>
-
-                <a href="/form-auth" class="demo-btn">
-                    Launch Form Auth Demo →
-                </a>
-                <div style="margin-top:0.7rem;"><a href="/iframe-demo.html?url=form-auth-login.html" class="demo-btn"
-                        style="background:#1976D2;">Open in Iframe (Isolated)</a></div>
-                <div style="margin-top:0.7rem;">
-                    <button onclick="openPopup('/form-auth/login', 'Form Auth', '/form-auth/api/auth-status')" class="popup-btn">🪟 Open Popup Window</button>
+                <dl class="detail">
+                    <dt>Credentials</dt>
+                    <dd>
+                        <table class="creds">
+                            <thead><tr><th>Username</th><th>Password</th></tr></thead>
+                            <tbody>
+                                <tr><td>admin</td><td>admin</td></tr>
+                                <tr><td>test@meet.com</td><td>Meet@123</td></tr>
+                                <tr><td>meetUser#</td><td>meetPass</td></tr>
+                                <tr><td>Meet</td><td>(^ O^)!"#$%&amp;'*+,-./:;&lt;=&gt;?@[\]_`{|}~</td></tr>
+                            </tbody>
+                        </table>
+                    </dd>
+                    <dt>Selectors</dt>
+                    <dd><code>#username</code> <code>#password</code> <code>form &gt; button</code></dd>
+                </dl>
+                <a href="/form-auth" class="demo-btn">Open demo</a>
+                <div class="alt-actions">
+                    <a href="/iframe-demo.html?url=form-auth-login.html">Open in iframe</a>
+                    <button onclick="openPopup('/form-auth/login', 'Form Auth', '/form-auth/api/auth-status')" class="popup-btn">Open in popup</button>
                 </div>
             </div>
 
-            <!-- OTP Auth Demo -->
-            <div class="demo-card otp" style="--accent-color: #FF6B35;">
-                <span class="demo-icon">🔐</span>
-                <h3>OTP Authentication (CN-2966)</h3>
-                <div class="demo-description">
-                    <p>Login with credentials, then enter a one-time password on a second page. Simulates authenticator app / SMS OTP flows for manual OTP testing.</p>
-                    <ul>
-                        <li>Two-step auth: credentials + OTP</li>
-                        <li>OTP input with <code>#otp-input</code> selector</li>
-                        <li>Submit button with <code>#otp-submit</code> selector</li>
-                        <li>5-minute countdown timer</li>
-                        <li>Credentials: admin / admin, OTP: 123456</li>
-                    </ul>
+            <div class="demo-card simple" style="--c: var(--cyan)">
+                <div class="media"><img src="/img/simple.webp" alt="" width="400" height="300" loading="lazy"></div>
+                <div class="info">
+                    <h3>Simple Password <span class="status-indicator" data-health="/simple-password-auth/health">checking</span></h3>
+                    <p>Password-only login: no username or email field.</p>
+                    <p class="route">/simple-password-auth</p>
                 </div>
-                <a href="/otp-auth" class="demo-btn" style="background:#FF6B35;">
-                    Launch OTP Auth Demo →
-                </a>
-            </div>
-
-            <!-- Dynamic Link Auth Demo -->
-            <div class="demo-card otp" style="--accent-color: #FF6B35;">
-                <span class="demo-icon">🔗</span>
-                <h3>Dynamic Link Authentication</h3>
-                <div class="demo-description">
-                    <p>Five-step auth flow: generate dynamic link → submit credentials → request a one-time code → submit the code → continue to secure dashboard. Each step is gated on the previous one.</p>
-                    <ul>
-                        <li>Step 1: Generate Dynamic Link button (<code>#generate-link-btn</code>)</li>
-                        <li>Step 2: Credentials submit (<code>#creds-submit</code>)</li>
-                        <li>Step 3: Send Code button (<code>#send-code-btn</code>)</li>
-                        <li>Step 4: Code input + submit (<code>#code-input</code>, <code>#code-submit</code>)</li>
-                        <li>Step 5: Continue button (<code>#continue-btn</code>)</li>
-                        <li>Credentials: admin / admin, Code: 654321</li>
-                    </ul>
-                </div>
-                <a href="/dlink-auth" class="demo-btn" style="background:#FF6B35;">
-                    Launch Dynamic Link Demo →
-                </a>
-            </div>
-
-            <!-- Static OTP Multipage Auth Demo -->
-            <div class="demo-card otp" style="--accent-color: #00796B;">
-                <span class="demo-icon">🔢</span>
-                <h3>Static OTP Multipage Auth (A11Y-13499)</h3>
-                <div class="demo-description">
-                    <p>Three-page login modelled on the Nest Pensions flow: credentials → choose the code channel → six single-digit code boxes that auto-advance and submit themselves (no submit button).</p>
-                    <ul>
-                        <li>Start URL: <code>/static-otp-auth</code></li>
-                        <li>Page 1: <code>#username</code>, <code>#password</code>, <code>#login-btn</code></li>
-                        <li>Page 2: <code>#channel-email</code> / <code>#channel-sms</code>, <code>#continue-btn</code></li>
-                        <li>Page 3: type <code>123456</code> into <code>#otp-1</code> (or the <code>#otp-boxes</code> wrapper)</li>
-                        <li>Secure pages: <code>/dashboard</code>, <code>/secure-1</code>, <code>/secure-2</code></li>
-                        <li>Credentials: admin / admin, Code: 123456</li>
-                    </ul>
-                </div>
-                <a href="/static-otp-auth" class="demo-btn" style="background:#00796B;">
-                    Launch Static OTP Demo →
-                </a>
-            </div>
-
-            <!-- Simple Password Auth Demo -->
-            <div class="demo-card simple" style="--accent-color: #ff9800;">
-                <div class="status-indicator">Port 3005</div>
-                <span class="demo-icon">🔑</span>
-                <h3>Simple Password Authentication</h3>
-                <p>Password-only login. No username or email required—just enter the correct password to access the
-                    secure area.</p>
-
-                <div class="demo-credentials">
-                    <strong>Demo Passwords:</strong><br>
-                    <ul style="margin:0;padding-left:1.2em;">
-                        <li><b>admin</b></li>
-                        <li><b>Meet@123</b></li>
-                        <li><b>meetPass</b></li>
-                        <li><b><code>(^ O^)!"#$%&amp;'*+,-./:;&lt;=&gt;?@[\]_`{|}~</code></b></li>
-                    </ul>
-                </div>
-
-                <div class="demo-features">
-                    <ul>
-                        <li>Password-only authentication</li>
-                        <li>No username or email required</li>
-                        <li>Session-based access</li>
-                        <li>Secure logout functionality</li>
-                        <li><b>PDF available after login</b></li>
-                    </ul>
-                </div>
-
-                <a href="/simple-password-auth" class="demo-btn">
-                    Launch Simple Password Auth →
-                </a>
-                <div style="margin-top:0.7rem;"><a href="/iframe-demo.html?url=simple-password-login.html"
-                        class="demo-btn" style="background:#1976D2;">Open in Iframe (Isolated)</a></div>
-                <div style="margin-top:0.7rem;">
-                    <button onclick="openPopup('/simple-password-auth/login', 'Simple Password Auth', '/simple-password-auth/api/auth-status')" class="popup-btn">🪟 Open Popup Window</button>
+                <dl class="detail">
+                    <dt>Passwords</dt>
+                    <dd>
+                        <table class="creds">
+                            <tbody>
+                                <tr><td>admin</td></tr>
+                                <tr><td>Meet@123</td></tr>
+                                <tr><td>meetPass</td></tr>
+                                <tr><td>(^ O^)!"#$%&amp;'*+,-./:;&lt;=&gt;?@[\]_`{|}~</td></tr>
+                            </tbody>
+                        </table>
+                    </dd>
+                    <dt>Selectors</dt>
+                    <dd><code>#password</code> <code>form &gt; button</code></dd>
+                </dl>
+                <a href="/simple-password-auth" class="demo-btn">Open demo</a>
+                <div class="alt-actions">
+                    <a href="/iframe-demo.html?url=simple-password-login.html">Open in iframe</a>
+                    <button onclick="openPopup('/simple-password-auth/login', 'Simple Password Auth', '/simple-password-auth/api/auth-status')" class="popup-btn">Open in popup</button>
                 </div>
             </div>
 
-            <!-- Blocking UI Demo -->
-            <div class="demo-card blocking">
-                <div class="status-indicator">Port 3003</div>
-                <span class="demo-icon">🚫</span>
-                <h3>Blocking UI Overlay</h3>
-                <p>Cookie-based blocking interface for first-time users. Perfect for onboarding, consent forms, and
-                    feature announcements.</p>
-
-                <div class="demo-credentials">
-                    <strong>How it works:</strong><br>
-                    Shows overlay until "existingUser" cookie is set. Great for GDPR consent, age verification, or
-                    welcome messages.
+            <div class="demo-card multipage" style="--c: var(--lime)">
+                <div class="media"><img src="/img/multipage.webp" alt="" width="400" height="300" loading="lazy"></div>
+                <div class="info">
+                    <h3>Multi-Page Login <span class="status-indicator" data-health="/multi-page-auth/health">checking</span></h3>
+                    <p>Email on one page, password on the next, then a dashboard.</p>
+                    <p class="route">/multi-page-auth</p>
                 </div>
-
-                <div class="demo-features">
-                    <ul>
-                        <li>First-time user blocking overlay</li>
-                        <li>Cookie-based persistence</li>
-                        <li>7-day expiration</li>
-                        <li>Reset demo functionality</li>
-                    </ul>
-                </div>
-
-                <a href="/blocking-ui" class="demo-btn">
-                    Launch Blocking UI Demo →
-                </a>
-                <div style="margin-top:0.7rem;"><a href="/iframe-demo.html?url=blocking-ui-content.html"
-                        class="demo-btn" style="background:#1976D2;">Open in Iframe (Isolated)</a></div>
-            </div>
-
-            <!-- Multi-Page Auth Demo -->
-            <div class="demo-card multipage">
-                <div class="status-indicator">Port 3004</div>
-                <span class="demo-icon">🔄</span>
-                <h3>Multi-Page Authentication</h3>
-                <p>2-step authentication flow with progressive disclosure. Enhanced user experience for complex
-                    authentication processes.</p>
-
-                <div class="demo-credentials">
-                    <strong>Demo Credentials:</strong><br>
-                    <ul style="margin:0;padding-left:1.2em;">
-                        <li><b>admin</b> / admin</li>
-                        <li><b>test@meet.com</b> / Meet@123</li>
-                        <li><b>meetUser#</b> / meetPass</li>
-                        <li><b>Meet</b> / <code>(^ O^)!"#$%&amp;'*+,-./:;&lt;=&gt;?@[\]_`{|}~</code></li>
-                    </ul>
-                </div>
-
-                <div class="demo-features">
-                    <ul>
-                        <li>3-step authentication flow</li>
-                        <li>Progressive form disclosure</li>
-                        <li>Session state management</li>
-                        <li>Beautiful step indicators</li>
-                        <li><b>PDF available after login</b></li>
-                    </ul>
-                </div>
-
-                <a href="/multi-page-auth" class="demo-btn">
-                    Launch Multi-Page Auth →
-                </a>
-                <div style="margin-top:0.7rem;"><a href="/iframe-demo.html?url=multi-page-dashboard.html"
-                        class="demo-btn" style="background:#1976D2;">Open in Iframe (Isolated)</a></div>
-                <div style="margin-top:0.7rem;">
-                    <button onclick="openPopup('/multi-page-auth', 'Multi-Page Auth', '/multi-page-auth/api/auth-status')" class="popup-btn">🪟 Open Popup Window</button>
+                <dl class="detail">
+                    <dt>Credentials</dt>
+                    <dd>
+                        <table class="creds">
+                            <thead><tr><th>Username</th><th>Password</th></tr></thead>
+                            <tbody>
+                                <tr><td>admin</td><td>admin</td></tr>
+                                <tr><td>test@meet.com</td><td>Meet@123</td></tr>
+                                <tr><td>meetUser#</td><td>meetPass</td></tr>
+                                <tr><td>Meet</td><td>(^ O^)!"#$%&amp;'*+,-./:;&lt;=&gt;?@[\]_`{|}~</td></tr>
+                            </tbody>
+                        </table>
+                    </dd>
+                </dl>
+                <a href="/multi-page-auth" class="demo-btn">Open demo</a>
+                <div class="alt-actions">
+                    <a href="/iframe-demo.html?url=multi-page-dashboard.html">Open in iframe</a>
+                    <button onclick="openPopup('/multi-page-auth', 'Multi-Page Auth', '/multi-page-auth/api/auth-status')" class="popup-btn">Open in popup</button>
                 </div>
             </div>
-
-            <!-- Slow Loading Page Demo -->
-            <div class="demo-card slow">
-                <div class="status-indicator">Port 3000</div>
-                <span class="demo-icon">⏳</span>
-                <h3>Slow Loading Page</h3>
-                <p>Simulates a slow-loading page with adjustable delay. Useful for testing loading spinners and timeout
-                    behaviors.</p>
-
-                <div class="demo-credentials">
-                    <strong>How it works:</strong><br>
-                    Add a delay parameter in milliseconds, e.g., <code>?delay=10000</code> for 10 seconds.
-                </div>
-
-                <div class="demo-features">
-                    <ul>
-                        <li>Adjustable delay via query parameter</li>
-                        <li>Default delay of 30 seconds</li>
-                        <li>Simple HTML response</li>
-                    </ul>
-                </div>
-
-                <a href="/slow" class="demo-btn">
-                    Launch Slow Loading Page Demo →
-                </a>
-                <div style="margin-top:0.7rem;"><a href="/iframe-demo.html?url=slow" class="demo-btn"
-                        style="background:#1976D2;">Open in Iframe (Isolated)</a></div>
-            </div>
-            <!-- End Simple Password Auth Demo -->
-
-            <!-- Sitemap Testing Demo -->
-            <div class="demo-card" style="--accent-color: #6c5ce7;">
-                <span class="demo-icon">🗺️</span>
-                <h3>Sitemap Auth Testing</h3>
-                <p>Test different authentication scenarios for XML sitemaps. Includes 4 auth modes: both protected,
-                    root-only, children-only, and open access.</p>
-
-                <div class="demo-credentials">
-                    <strong>Auth Scenarios:</strong><br>
-                    • Root auth, children open<br>
-                    • Root auth, children auth<br>
-                    • Root open, children open<br>
-                    • Root open, children auth
-                </div>
-
-                <div class="demo-features">
-                    <ul>
-                        <li>Four simultaneous auth scenarios</li>
-                        <li>Static and dynamic sitemap endpoints</li>
-                        <li>Basic HTTP authentication</li>
-                        <li>Complete testing documentation</li>
-                    </ul>
-                </div>
-
-                <a href="/public/sitemap-testing.html" class="demo-btn">
-                    Launch Sitemap Testing →
-                </a>
-            </div>
-            <!-- End Sitemap Testing Demo -->
-
-            <!-- Header Auth Demo -->
-            <div class="demo-card" style="--accent-color: #00897b;">
-                <span class="demo-icon">📨</span>
-                <h3>Request Header Authentication</h3>
-                <p>Pages unlock only when a fixed request header is sent, as a scanner's advanced config (custom headers) would send it. Without it every page returns 401 with a login wall.</p>
-                <div class="demo-credentials">
-                    <strong>Header:</strong> <code>x-demo-auth: header-pass</code>
-                </div>
-                <div class="demo-features">
-                    <ul>
-                        <li>Pages: <code>/header-auth</code>, <code>/page-1</code>, <code>/page-2</code></li>
-                        <li>Query params allowed, e.g. <code>?utm_source=x</code></li>
-                        <li>Same deliberate a11y issues on every page (<code>#authed-*</code> ids)</li>
-                        <li>A browser link sends no header, so this opens the login wall</li>
-                    </ul>
-                </div>
-                <a href="/header-auth" class="demo-btn" style="background:#00897b;">
-                    Launch Header Auth Demo →
-                </a>
-            </div>
-
-            <!-- Cookie Auth Demo -->
-            <div class="demo-card" style="--accent-color: #8d6e63;">
-                <span class="demo-icon">🍪</span>
-                <h3>Cookie Authentication</h3>
-                <p>Pages unlock only when a fixed cookie is present, as a scanner's advanced config (cookies) would set it. Without it every page returns 401 with a login wall.</p>
-                <div class="demo-credentials">
-                    <strong>Cookie:</strong> <code>demo_auth=cookie-pass</code>
-                </div>
-                <div class="demo-features">
-                    <ul>
-                        <li>Pages: <code>/cookie-auth</code>, <code>/page-1</code>, <code>/page-2</code></li>
-                        <li>Query params allowed, e.g. <code>?utm_source=x</code></li>
-                        <li>Same deliberate a11y issues on every page (<code>#authed-*</code> ids)</li>
-                    </ul>
-                </div>
-                <a href="/cookie-auth" class="demo-btn" style="background:#8d6e63;">
-                    Launch Cookie Auth Demo →
-                </a>
-                <div style="margin-top:0.7rem;">
-                    <button class="popup-btn" onclick="document.cookie='demo_auth=cookie-pass; path=/'; location.href='/cookie-auth';">🍪 Set cookie and open</button>
-                </div>
-            </div>
-            <!-- PDF Links Card (Info Only) -->
-            <div class="demo-card" style="--accent-color: #e84393;">
-                <span class="demo-icon">📄</span>
-                <h3>PDF Resources</h3>
-                <p>Some PDF resources are only available after successful authentication in their respective demo. Please login to the relevant demo to access protected PDFs.</p>
-                <div class="demo-features">
-                    <ul>
-                        <li>Basic Auth PDF: Available after login</li>
-                        <li>Form Auth PDF: Available after login</li>
-                        <li>Multi-Page Auth PDF: Available after login</li>
-                        <li>Simple Password Auth PDF: Available after login</li>
-                    </ul>
-                </div>
-                <h4>Available PDFs</h4>
-                <ul>
-                    <li><a href="pdfs/doc1.pdf" target="_blank">Document 1</a></li>
-                    <li><a href="pdfs/doc2.pdf" target="_blank">Document 2</a></li>
-                    <li><a href="pdfs/doc3.pdf" target="_blank">Document 3</a></li>
-                    <li><a href="pdfs/doc4.pdf" target="_blank">Document 4</a></li>
-                    <li><a href="pdfs/doc5.pdf" target="_blank">Document 5</a></li>
-                </ul>
-            </div>
-            <!-- End Links Card (Info Only) -->
-            <!-- End of .demos-grid -->
-            <footer style="text-align:center;color:#fff;opacity:0.9;margin-top:2rem;font-size:0.9rem;line-height:1.6;">
-                <p>Sitemaps:
-                    <a style="color:#fff;font-weight:600;text-decoration:underline;" href="/sitemap-index.xml">Index</a>
-                    •
-                    <a style="color:#fff;text-decoration:underline;" href="/sitemaps/sitemap-pages.xml">Pages</a> •
-                    <a style="color:#fff;text-decoration:underline;" href="/sitemaps/sitemap-auth-core.xml">Auth
-                        Core</a> •
-                    <a style="color:#fff;text-decoration:underline;" href="/sitemaps/sitemap-auth-flows.xml">Auth
-                        Flows</a>
-                </p>
-                <p><a style="color:#fff;text-decoration:underline;" href="/robots.txt">robots.txt</a></p>
-            </footer>
         </div>
-        <script>
-            function openPopup(url, authType, authStatusUrl) {
-                const w = 520, h = 680;
-                const left = Math.round(window.screen.width / 2 - w / 2);
-                const top = Math.round(window.screen.height / 2 - h / 2);
-                const features = `width=${w},height=${h},top=${top},left=${left}`;
 
-                let popup;
-                try {
-                    popup = window.open('about:blank', '', features);
-                } catch (e) {
-                    popup = null;
-                }
+        <h2 id="codes">One-time codes<span>Logins that need a second step: a code, a link or digit boxes.</span></h2>
+        <div class="demos-grid">
+            <div class="demo-card otp" style="--c: var(--pink)">
+                <div class="media"><img src="/img/otp.webp" alt="" width="400" height="300" loading="lazy"></div>
+                <div class="info">
+                    <h3>OTP</h3>
+                    <p>Credentials, then a one-time password on a second page with a 5-minute timer.</p>
+                    <p class="route">/otp-auth</p>
+                </div>
+                <dl class="detail">
+                    <dt>Credentials</dt>
+                    <dd><code>admin / admin</code>, OTP <code>123456</code></dd>
+                    <dt>Selectors</dt>
+                    <dd><code>#otp-input</code> <code>#otp-submit</code></dd>
+                </dl>
+                <a href="/otp-auth" class="demo-btn">Open demo</a>
+            </div>
 
-                if (!popup || popup.closed || typeof popup.closed === 'undefined') {
-                    showToast('⚠️ Popup was blocked. Please allow popups for this site and try again.', 'warning');
-                    return;
-                }
+            <div class="demo-card otp" style="--c: var(--orange)">
+                <div class="media"><img src="/img/dlink.webp" alt="" width="400" height="300" loading="lazy"></div>
+                <div class="info">
+                    <h3>Dynamic Link</h3>
+                    <p>Five gated steps: generate a link, submit credentials, request a code, enter it, continue.</p>
+                    <p class="route">/dlink-auth</p>
+                </div>
+                <dl class="detail">
+                    <dt>Credentials</dt>
+                    <dd><code>admin / admin</code>, code <code>654321</code></dd>
+                    <dt>Selectors, in order</dt>
+                    <dd><code>#generate-link-btn</code> <code>#creds-submit</code> <code>#send-code-btn</code> <code>#code-input</code> <code>#code-submit</code> <code>#continue-btn</code></dd>
+                </dl>
+                <a href="/dlink-auth" class="demo-btn">Open demo</a>
+            </div>
 
-                popup.location.href = url;
+            <div class="demo-card otp" style="--c: var(--purple)">
+                <div class="media"><img src="/img/static-otp.webp" alt="" width="400" height="300" loading="lazy"></div>
+                <div class="info">
+                    <h3>Static OTP, multi-page</h3>
+                    <p>Credentials, a code channel, then six digit boxes that auto-advance and submit.</p>
+                    <p class="route">/static-otp-auth</p>
+                </div>
+                <dl class="detail">
+                    <dt>Credentials</dt>
+                    <dd><code>admin / admin</code>, code <code>123456</code></dd>
+                    <dt>Selectors</dt>
+                    <dd>
+                        <ul>
+                            <li>1 · <code>#username</code> <code>#password</code> <code>#login-btn</code></li>
+                            <li>2 · <code>#channel-email</code> <code>#continue-btn</code></li>
+                            <li>3 · type into <code>#otp-1</code></li>
+                        </ul>
+                    </dd>
+                </dl>
+                <a href="/static-otp-auth" class="demo-btn">Open demo</a>
+            </div>
+        </div>
 
-                const timer = setInterval(() => {
-                    if (popup.closed) {
-                        clearInterval(timer);
-                        fetch(authStatusUrl, { credentials: 'include' })
-                            .then(res => {
-                                if (res.ok) {
-                                    return res.json().then(data => {
-                                        const user = data.username ? ` as ${data.username}` : '';
-                                        showToast(`✅ Success: "${authType} login successful${user}! Session is now active."`, 'success');
-                                    });
-                                } else {
-                                    showToast(`❌ Not completed: "${authType} login was not completed. Please try again."`, 'error');
-                                }
-                            })
-                            .catch(() => {
-                                showToast(`❓ Could not verify ${authType} session. Please refresh.`, 'warning');
-                            });
-                    }
-                }, 500);
-            }
+        <h2 id="gates">Header &amp; cookie gates<span>Pages that return 401 unless the scanner sends the right header or cookie.</span></h2>
+        <div class="demos-grid">
+            <div class="demo-card" style="--c: var(--lime)">
+                <div class="media"><img src="/img/header.webp" alt="" width="400" height="300" loading="lazy"></div>
+                <div class="info">
+                    <h3>Request header</h3>
+                    <p>A plain link sends no header, so Open demo shows the login wall. The button below sends it.</p>
+                    <p class="route">/header-auth</p>
+                </div>
+                <dl class="detail">
+                    <dt>Header</dt>
+                    <dd><code>x-demo-auth: header-pass</code></dd>
+                    <dt>Pages</dt>
+                    <dd><code>/page-1</code> <code>/page-2</code>, same <code>#authed-*</code> a11y issues on each</dd>
+                </dl>
+                <a href="/header-auth" class="demo-btn">Open demo</a>
+                <div class="alt-actions">
+                    <button class="popup-btn" type="button" onclick="openWithHeader()">Open with the header</button>
+                </div>
+            </div>
 
-            function showToast(message, type) {
-                const toast = document.createElement('div');
-                toast.className = `toast toast-${type}`;
-                toast.textContent = message;
-                toast.onclick = () => {
-                    toast.classList.remove('toast-show');
-                    setTimeout(() => toast.remove(), 400);
-                };
-                document.body.appendChild(toast);
+            <div class="demo-card" style="--c: var(--yellow)">
+                <div class="media"><img src="/img/cookie.webp" alt="" width="400" height="300" loading="lazy"></div>
+                <div class="info">
+                    <h3>Cookie</h3>
+                    <p>Unlocks when the cookie is present. The button below sets it for ten minutes.</p>
+                    <p class="route">/cookie-auth</p>
+                </div>
+                <dl class="detail">
+                    <dt>Cookie</dt>
+                    <dd><code>demo_auth=cookie-pass</code></dd>
+                    <dt>Pages</dt>
+                    <dd><code>/page-1</code> <code>/page-2</code>, same <code>#authed-*</code> a11y issues on each</dd>
+                </dl>
+                <a href="/cookie-auth" class="demo-btn">Open demo</a>
+                <div class="alt-actions">
+                    <button class="popup-btn" type="button" onclick="document.cookie='demo_auth=cookie-pass; path=/cookie-auth; max-age=600'; location.href='/cookie-auth';">Set cookie for 10 min and open</button>
+                </div>
+            </div>
+        </div>
 
-                requestAnimationFrame(() => {
-                    requestAnimationFrame(() => {
-                        toast.classList.add('toast-show');
-                    });
-                });
+        <h2 id="behaviour">Page behaviour<span>Overlays and slow responses.</span></h2>
+        <div class="demos-grid">
+            <div class="demo-card blocking" style="--c: var(--yellow)">
+                <div class="media"><img src="/img/blocking.webp" alt="" width="400" height="300" loading="lazy"></div>
+                <div class="info">
+                    <h3>Blocking overlay <span class="status-indicator" data-health="/blocking-ui/health">checking</span></h3>
+                    <p>A first-visit overlay covers the page until the cookie is set. Lasts 7 days.</p>
+                    <p class="route">/blocking-ui</p>
+                </div>
+                <dl class="detail">
+                    <dt>Cookie</dt>
+                    <dd><code>existingUser</code></dd>
+                </dl>
+                <a href="/blocking-ui" class="demo-btn">Open demo</a>
+                <div class="alt-actions">
+                    <a href="/iframe-demo.html?url=blocking-ui-content.html">Open in iframe</a>
+                </div>
+            </div>
 
-                setTimeout(() => {
-                    toast.classList.remove('toast-show');
-                    setTimeout(() => toast.remove(), 400);
-                }, 6000);
-            }
+            <div class="demo-card slow" style="--c: var(--orange)">
+                <div class="media"><img src="/img/slow.webp" alt="" width="400" height="300" loading="lazy"></div>
+                <div class="info">
+                    <h3>Slow page</h3>
+                    <p>Responds after a delay, for timeout and loading-state tests.</p>
+                    <p class="route">/slow</p>
+                </div>
+                <dl class="detail">
+                    <dt>Delay</dt>
+                    <dd><code>?delay=10000</code> in ms, default 30 s</dd>
+                </dl>
+                <a href="/slow" class="demo-btn">Open demo</a>
+                <div class="alt-actions">
+                    <a href="/iframe-demo.html?url=slow">Open in iframe</a>
+                </div>
+            </div>
+        </div>
 
-            function copyCommand() {
-                const command = 'cd web-demos && npm start';
-                navigator.clipboard.writeText(command).then(() => {
-                    const btn = document.querySelector('.copy-btn');
-                    btn.textContent = 'Copied!';
-                    setTimeout(() => {
-                        btn.textContent = 'Copy';
-                    }, 2000);
-                });
-            }
+        <h2 id="files">Sitemaps &amp; PDFs<span>Discovery inputs for sitemap mode and PDF scans.</span></h2>
+        <div class="demos-grid">
+            <div class="demo-card" style="--c: var(--cyan)">
+                <div class="media"><img src="/img/sitemap.webp" alt="" width="400" height="300" loading="lazy"></div>
+                <div class="info">
+                    <h3>Sitemap auth</h3>
+                    <p>XML sitemaps behind basic auth, in four combinations of protected root and children.</p>
+                    <p class="route">/public/sitemap-testing.html</p>
+                </div>
+                <dl class="detail">
+                    <dt>Modes</dt>
+                    <dd>Root auth or open × children auth or open</dd>
+                </dl>
+                <a href="/public/sitemap-testing.html" class="demo-btn">Open demo</a>
+            </div>
 
-            // Check if servers are running by testing the health endpoints
-            function checkServerStatus() {
-                // Check embedded demo health endpoints
-                const demoRoutes = [
-                    { name: 'Basic Auth', path: '/basic-auth/health' },
-                    { name: 'Form Auth', path: '/form-auth/health' },
-                    { name: 'Blocking UI', path: '/blocking-ui/health' },
-                    { name: 'Multi-Page Auth', path: '/multi-page-auth/health' },
-                    { name: 'Simple Password Auth', path: '/simple-password-auth/health' },
-                    { name: 'Slow Loading Page', path: '/slow/health' }
-                ];
+            <div class="demo-card" style="--c: var(--pink)">
+                <div class="media"><img src="/img/pdf.webp" alt="" width="400" height="300" loading="lazy"></div>
+                <div class="info">
+                    <h3>PDFs</h3>
+                    <p>Five public PDFs. The four login demos each serve one more after login.</p>
+                    <p class="route">/pdfs</p>
+                </div>
+                <dl class="detail">
+                    <dt>Public</dt>
+                    <dd class="doc-links">
+                        <a href="pdfs/doc1.pdf" target="_blank">doc1.pdf</a>
+                        <a href="pdfs/doc2.pdf" target="_blank">doc2.pdf</a>
+                        <a href="pdfs/doc3.pdf" target="_blank">doc3.pdf</a>
+                        <a href="pdfs/doc4.pdf" target="_blank">doc4.pdf</a>
+                        <a href="pdfs/doc5.pdf" target="_blank">doc5.pdf</a>
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
 
-                const cards = document.querySelectorAll('.demo-card');
+    <footer>
+        <span>Sitemaps</span>
+        <a href="/sitemap-index.xml">Index</a>
+        <a href="/sitemaps/sitemap-pages.xml">Pages</a>
+        <a href="/sitemaps/sitemap-auth-core.xml">Auth core</a>
+        <a href="/sitemaps/sitemap-auth-flows.xml">Auth flows</a>
+        <a href="/robots.txt">robots.txt</a>
+    </footer>
 
-                demoRoutes.forEach((demo, index) => {
-                    fetch(demo.path)
-                        .then(response => {
-                            if (response.ok) {
-                                cards[index].querySelector('.status-indicator').style.background = '#28a745';
-                                cards[index].querySelector('.status-indicator').textContent = `✓ ${demo.name} Ready`;
-                            } else {
-                                throw new Error('Demo not ready');
-                            }
-                        })
-                        .catch(() => {
-                            cards[index].querySelector('.status-indicator').style.background = '#ffc107';
-                            cards[index].querySelector('.status-indicator').textContent = `⚠ ${demo.name} Loading...`;
-                        });
-                });
-            }
-
-            // Check server status on page load
-            document.addEventListener('DOMContentLoaded', () => {
-                setTimeout(checkServerStatus, 1000);
-                // ...existing code...
+    <script>
+        // ponytail: a link cannot carry a request header, so fetch the page with it and write it into a new tab.
+        // Links inside that tab are fetched the same way; a reload drops the header and shows the login wall.
+        async function openWithHeader(path = '/header-auth', tab = window.open('', '_blank')) {
+            const res = await fetch(path, { headers: { 'x-demo-auth': 'header-pass' } });
+            tab.document.open();
+            tab.document.write(await res.text());
+            tab.document.close();
+            tab.document.addEventListener('click', (e) => {
+                const a = e.target.closest('a[href^="/header-auth"]');
+                if (a) { e.preventDefault(); openWithHeader(a.getAttribute('href'), tab); }
             });
-        </script>
+        }
+
+        function openPopup(url, authType, authStatusUrl) {
+            const w = 520, h = 680;
+            const left = Math.round(window.screen.width / 2 - w / 2);
+            const top = Math.round(window.screen.height / 2 - h / 2);
+            let popup;
+            try {
+                popup = window.open('about:blank', '', `width=${w},height=${h},top=${top},left=${left}`);
+            } catch (e) {
+                popup = null;
+            }
+            if (!popup || popup.closed) {
+                showToast('Popup was blocked. Allow popups for this site and try again.', 'warning');
+                return;
+            }
+            popup.location.href = url;
+            const timer = setInterval(() => {
+                if (!popup.closed) return;
+                clearInterval(timer);
+                fetch(authStatusUrl, { credentials: 'include' })
+                    .then(res => res.ok
+                        ? res.json().then(d => showToast(`${authType} login succeeded${d.username ? ` as ${d.username}` : ''}. Session is active.`, 'success'))
+                        : showToast(`${authType} login was not completed.`, 'error'))
+                    .catch(() => showToast(`Could not verify the ${authType} session. Refresh the page.`, 'warning'));
+            }, 500);
+        }
+
+        function showToast(message, type) {
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.setAttribute('role', 'status');
+            toast.textContent = message;
+            const hide = () => { toast.classList.remove('toast-show'); setTimeout(() => toast.remove(), 200); };
+            toast.onclick = hide;
+            document.body.appendChild(toast);
+            requestAnimationFrame(() => requestAnimationFrame(() => toast.classList.add('toast-show')));
+            setTimeout(hide, 6000);
+        }
+
+        // Each status dot names its own health endpoint; Render cold starts show as "waking up".
+        document.querySelectorAll('[data-health]').forEach(el => {
+            fetch(el.dataset.health)
+                .then(res => { el.classList.add(res.ok ? 'ok' : 'warn'); el.textContent = res.ok ? 'up' : 'waking up'; })
+                .catch(() => { el.classList.add('warn'); el.textContent = 'waking up'; });
+        });
+    </script>
 </body>
 
 </html>

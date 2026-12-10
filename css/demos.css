@@ -1,0 +1,214 @@
+/* Shared look for every demo page: the painted wall behind, the page's content on a taped-up poster.
+   ponytail: linked AFTER each page's own <style>, so it only overrides the look. Layout and JS state
+   rules (.show, [hidden], otp boxes, overlay) stay in the page. Never add links, buttons or text for
+   looks: scanner tests read these pages by #id, `form > button` and focus order.
+   Each page sets its own neon after this file: <style>:root { --accent: var(--mint); }</style> */
+
+:root {
+    --ink: #0d0c10;
+    --paper: #fffdf7;
+    --wall: #1b1a20;
+    --muted: #4a4652;
+    --pink: #ff2e93;
+    --cyan: #00e0ff;
+    --mint: #19f5a8;
+    --yellow: #ffd60a;
+    --orange: #ff8a00;
+    --lime: #b8ff1f;
+    --purple: #a46bff;
+    --red: #ff4d5e;
+    --accent: var(--pink);
+    --font: Poppins, -apple-system, "Segoe UI", sans-serif;
+    --display: Bangers, Impact, "Arial Black", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+@property --frost { syntax: '*'; inherits: false; }  /* only the card itself opts in, not its children */
+
+/* The wall scrolls with the page: a tall image, repeated down longer pages. */
+html { background: linear-gradient(rgba(13, 12, 16, .35), rgba(13, 12, 16, .35)), url("/img/wall.webp") top center / max(100%, 1200px) auto repeat-y, var(--wall) !important; }
+body {
+    --tint: color-mix(in srgb, var(--accent) 16%, #fff);
+    background: transparent !important;
+    color: var(--ink) !important;
+    font-family: var(--font) !important;
+    line-height: 1.6;
+}
+
+/* Posters: every page's main surface */
+.login-container, .otp-container, .container:not(:has(.content-section, .section, .welcome-section, .dashboard-card)),
+.content-section, .welcome-section, .dashboard-card, .section, .card, main, .blocking-popup,
+body > div[style], body > .info {
+    /* Frosted glass, same as the home page cards: js/frost.js lines the pre-blurred wall up behind each one. */
+    --frost: 1;
+    background: linear-gradient(rgb(255 253 247 / .3), rgb(255 253 247 / .3)), url("/img/wall-frost.webp") var(--fx, 0) var(--fy, 0) / var(--fw, 100vw) auto repeat-y, #c9b8c8 !important;
+    backdrop-filter: none !important;
+    text-shadow: 0 0 1px #fff, 0 0 3px rgb(255 255 255 / .9), 0 0 6px rgb(255 255 255 / .6);
+    color: var(--ink) !important;
+    border: 3px solid var(--ink) !important;
+    border-radius: 3px !important;
+    box-shadow: 8px 8px 0 var(--accent), 8px 8px 0 3px var(--ink) !important;
+}
+.login-container, .otp-container, .container:not(:has(.content-section, .section, .welcome-section, .dashboard-card)) { padding: 2.25rem !important; }
+.container:has(.content-section, .section, .welcome-section, .dashboard-card) { background: none !important; box-shadow: none !important; }
+
+/* Pages with no wrapper at all (the header and cookie login walls): the body is the poster. */
+body:not(:has(> div, > main, > nav)) {
+    max-width: 34rem; margin: 10vh auto !important; padding: 2.5rem !important;
+    --frost: 1;
+    background: linear-gradient(rgb(255 253 247 / .3), rgb(255 253 247 / .3)), url("/img/wall-frost.webp") var(--fx, 0) var(--fy, 0) / var(--fw, 100vw) auto repeat-y, #c9b8c8 !important;
+    text-shadow: 0 0 1px #fff, 0 0 3px rgb(255 255 255 / .9), 0 0 6px rgb(255 255 255 / .6);
+    border: 3px solid var(--ink); border-radius: 3px;
+    box-shadow: 8px 8px 0 var(--accent), 8px 8px 0 3px var(--ink);
+}
+main { max-width: 52rem; margin: 3rem auto; padding: 2rem 2.25rem; }
+
+/* Type */
+h1, h2, h3, h4 {
+    color: var(--ink) !important;
+    font-family: var(--display) !important;
+    font-weight: 400 !important;
+    letter-spacing: .04em;
+    line-height: 1.1;
+    text-shadow: 2px 2px 0 var(--accent) !important;
+}
+h1, h2, h3, h4, hr { border-color: var(--ink) !important; }
+h1 { font-size: 2.3rem !important; }
+h2 { font-size: 1.7rem !important; }
+h3 { font-size: 1.35rem !important; }
+p, li, .subtitle, .step-tag, .sent-to, .resend, .card-content, .stat-label, .popup-text { color: #2a2730; font-weight: 500; }
+/* The glow is for dark text on glass; filled controls and dark bars have their own backgrounds. */
+:is(button, input, textarea, select, code, th, .btn, .back-btn, .navbar, .header, .error, [class*=status-], .step) { text-shadow: none; }
+strong, b { color: var(--ink); }
+a { color: var(--ink); text-decoration-color: var(--ink); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+a:hover { text-decoration-color: var(--accent); }
+a[style] { color: var(--ink) !important; }
+code { font-family: var(--mono); background: var(--ink) !important; color: #fff !important; border-radius: 2px; padding: .05rem .35rem; }
+
+/* Dark bars: the secure-area navbars, the dashboard header and the sitemap intro */
+.navbar, .header {
+    background: var(--ink) !important;
+    color: #fff !important;
+    border: 3px solid var(--ink) !important;
+    border-bottom-color: var(--accent) !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+}
+.navbar :is(h1, h2, h3), .header :is(h1, h2, h3), .logo { color: #fff !important; }
+.header p, .header .user-info, .header .user-info * { color: #f2eff7 !important; background: none !important; border: 0 !important; }
+.navbar a, .header a { color: #fff !important; text-decoration-color: var(--accent); }
+.header { padding: 1.25rem 1.5rem !important; }
+
+/* Forms */
+label { color: var(--ink) !important; font-weight: 600 !important; font-size: .9rem; }
+input:is([type=text], [type=password], [type=email], [type=url], [type=tel], [type=number], :not([type])), textarea, select, .otp-box {
+    border: 3px solid var(--ink) !important;
+    border-radius: 3px !important;
+    background: #fff !important;
+    color: var(--ink) !important;
+    font-family: var(--font);
+}
+.otp-box { font-family: var(--mono); }
+input:focus, textarea:focus, select:focus, .otp-box:focus {
+    outline: 3px solid var(--ink) !important;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 7px var(--accent) !important;
+}
+
+/* Buttons: one neon primary, outlined secondary. No transforms: the scanner clicks these. */
+button:not([class]) {
+    background: #fff;
+    color: var(--ink);
+    border: 3px solid var(--ink);
+    border-radius: 3px;
+    box-shadow: 3px 3px 0 var(--ink);
+    font: 600 .9rem var(--font);
+    min-height: 40px;
+    padding: .35rem .9rem;
+    cursor: pointer;
+}
+.btn, .btn-primary, .logout-btn, .url-input button, button[type=submit] {
+    background: var(--accent) !important;
+    color: var(--ink) !important;
+    border: 3px solid var(--ink) !important;
+    border-radius: 3px !important;
+    box-shadow: 4px 4px 0 var(--ink) !important;
+    font-family: var(--display) !important;
+    font-weight: 400 !important;
+    font-size: 1.25rem !important;
+    letter-spacing: .07em;
+    opacity: 1 !important;
+    transition: background-color .15s ease, color .15s ease;
+}
+.btn:hover, .btn-primary:hover, .logout-btn:hover, .url-input button:hover, button[type=submit]:hover {
+    background: var(--ink) !important;
+    color: var(--accent) !important;
+}
+.back-btn, .btn-secondary, .copy-btn, .url-copy-btn, .back-btn > a, .back-link > a {
+    background: #fff !important;
+    color: var(--ink) !important;
+    border: 3px solid var(--ink) !important;
+    border-radius: 3px !important;
+    box-shadow: 4px 4px 0 var(--ink) !important;
+    font-family: var(--font);
+    font-weight: 600;
+    text-decoration: none;
+}
+.back-btn:hover, .btn-secondary:hover, .copy-btn:hover, .url-copy-btn:hover, .back-btn > a:hover, .back-link > a:hover {
+    background: var(--tint) !important;
+}
+/* A .back-btn that only wraps a link: the link is the button. */
+div.back-btn:has(> a) { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+.back-btn > a, .back-link > a { display: inline-block; padding: .55rem 1rem !important; backdrop-filter: none !important; }
+:is(a, button):focus-visible { outline: 3px solid var(--ink) !important; outline-offset: 3px; box-shadow: 0 0 0 7px var(--yellow) !important; }
+
+/* Panels inside a poster: info, hints, credentials */
+.demo-credentials, .demo-info, .demo-accounts, .demo-passwords, .info, .code-hint, .otp-hint,
+.demo-explanation, .welcome-back, .secure-message, .user-info, .stat-item, .terms-content,
+.code-block, .test-matrix, .copy-container, .endpoint-card, main section {
+    background: color-mix(in srgb, var(--tint) 40%, transparent) !important;
+    color: var(--ink) !important;
+    border: 2px dashed var(--ink) !important;
+    border-radius: 2px !important;
+    box-shadow: none !important;
+}
+main section { margin-top: 1.25rem; padding: 1rem 1.25rem; }
+.demo-credentials h3, .secure-message h2 { font-size: 1.1rem !important; text-shadow: none !important; }
+.stat-number { color: var(--ink) !important; font-family: var(--display); text-shadow: 2px 2px 0 var(--accent); }
+
+/* States */
+.error, .status-blocked, .status-401 {
+    background: #ffe0e6 !important;
+    color: #7a0021 !important;
+    border: 2px solid var(--ink) !important;
+    border-radius: 2px !important;
+}
+.status-accepted, .status-200, .success-badge, .used-password, .token-tag {
+    background: var(--mint) !important;
+    color: var(--ink) !important;
+    border: 2px solid var(--ink) !important;
+    border-radius: 2px !important;
+}
+.status, .timer { color: var(--ink) !important; font-weight: 600; }
+
+/* Multi-page step pills */
+.step { border: 3px solid var(--ink) !important; font-family: var(--display); }
+.step.active, .step.complete { background: var(--accent) !important; color: var(--ink) !important; }
+.step.inactive { background: #fff !important; color: var(--muted) !important; }
+
+/* Blocking overlay */
+.blocking-overlay { background: rgba(13, 12, 16, .8) !important; }
+
+/* Tables (sitemap) */
+th { background: var(--ink) !important; color: #fff !important; font-family: var(--display); font-weight: 400; letter-spacing: .06em; }
+td { border-color: #cfc9bd !important; }
+tr:nth-child(even) td { background: #f6f3ec !important; }
+
+/* Iframe demo */
+iframe { border: 3px solid var(--ink) !important; border-radius: 3px !important; box-shadow: 8px 8px 0 var(--accent) !important; }
+#home-icon span { background: var(--accent) !important; border: 3px solid var(--ink) !important; box-shadow: 3px 3px 0 var(--ink) !important; }
+#home-icon svg { stroke: var(--ink) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+}
