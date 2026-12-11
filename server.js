@@ -432,7 +432,16 @@ const authWallPage = (kind, hint) => `<!DOCTYPE html>
 // grouping cannot fold, so each page keeps an issue of its own.
 // Every offending element carries an `authed-` id: an issue targeting one proves the
 // scan saw the post-login page, since the login wall has none of them.
-const authedPage = (kind, page, url) => `<!DOCTYPE html>
+// `received` names the credentials this request carried, so a test can tell one site's config from
+// another's: the select's issue snippet echoes it.
+const yesNo = (sent) => (sent ? 'yes' : 'no');
+const receivedAuth = (req) => [
+    `header=${yesNo(req.get(HEADER_AUTH.name) === HEADER_AUTH.value)}`,
+    `cookie=${yesNo(req.cookies[COOKIE_AUTH.name] === COOKIE_AUTH.value)}`,
+    `basic=${yesNo(basicUser(req))}`,
+].join(' ');
+
+const authedPage = (kind, page, url, received) => `<!DOCTYPE html>
 <html lang="en"><head><title>${kind} Auth Secure${page}</title>${demoHead(gateAccent(kind))}</head>
 <body style="font-family: Arial, sans-serif; padding: 50px;">
     <main>
@@ -442,7 +451,7 @@ const authedPage = (kind, page, url) => `<!DOCTYPE html>
         <section id="scoped-region">
             <h2>Account</h2>
             <img id="authed-img" src="/favicon.ico">
-            <select id="authed-page${url.replace(/[^a-z0-9]+/gi, '-')}"><option>${url.replace(/[^a-z0-9]+/gi, '-')}</option></select>
+            <select id="authed-page${url.replace(/[^a-z0-9]+/gi, '-')}"><option>${url.replace(/[^a-z0-9]+/gi, '-')} ${received}</option></select>
             <input id="authed-nickname" type="text" placeholder="Nickname">
             <p id="authed-low-contrast" style="color:#bbb;background:#fff;">Low contrast account note</p>
             <p id="authed-over-image" style="color:#777;background:url(/favicon.ico) repeat;">Text over an image</p>
@@ -458,14 +467,14 @@ app.get(HEADER_COOKIE_AUTH_PAGES.map((p) => `/header-auth${p}`), (req, res) => {
     if (req.get(HEADER_AUTH.name) !== HEADER_AUTH.value) {
         return res.status(401).send(authWallPage('Header', `Send the ${HEADER_AUTH.name} request header.`));
     }
-    res.send(authedPage('Header', req.path.replace('/header-auth', ''), req.originalUrl));
+    res.send(authedPage('Header', req.path.replace('/header-auth', ''), req.originalUrl, receivedAuth(req)));
 });
 
 app.get(HEADER_COOKIE_AUTH_PAGES.map((p) => `/cookie-auth${p}`), (req, res) => {
     if (req.cookies[COOKIE_AUTH.name] !== COOKIE_AUTH.value) {
         return res.status(401).send(authWallPage('Cookie', `Send the ${COOKIE_AUTH.name} cookie.`));
     }
-    res.send(authedPage('Cookie', req.path.replace('/cookie-auth', ''), req.originalUrl));
+    res.send(authedPage('Cookie', req.path.replace('/cookie-auth', ''), req.originalUrl, receivedAuth(req)));
 });
 
 // =============================================================================
@@ -991,6 +1000,26 @@ const basicUser = (req) => {
     return users[username] !== undefined && users[username] === password ? username : null;
 };
 app.get('/basic-auth/api/auth-status', authStatus(basicUser, basicUser));
+
+// Report comparison fixture: ?variant=a and ?variant=b share every issue but one image each, so a
+// comparison of an a scan with a b scan has exactly one new and one resolved issue.
+app.get('/basic-auth/compare', (req, res) => {
+    if (!basicUser(req)) {
+        res.setHeader('WWW-Authenticate', 'Basic realm="Secure Area"');
+        return res.status(401).send(authWallPage('Basic', 'Sign in with basic auth.'));
+    }
+    const variant = req.query.variant === 'b' ? 'new' : 'resolved';
+    res.send(`<!DOCTYPE html>
+<html lang="en"><head><title>Basic Auth Compare</title>${demoHead('red')}</head>
+<body style="font-family: Arial, sans-serif; padding: 50px;">
+    <main>
+        <h1>✅ Basic Authenticated compare</h1>
+        <img id="compare-retained" src="/img/favicon.svg">
+        <input id="compare-retained-input" type="text" placeholder="Note">
+        <img id="compare-${variant}" src="/img/favicon.svg">
+    </main>
+</body></html>`);
+});
 app.get('/form-auth/api/auth-status', authStatus((req) => req.session.formAuthenticated, (req) => req.session.formUsername));
 app.get('/simple-password-auth/api/auth-status', authStatus((req) => req.session.simplePasswordAuthenticated, () => undefined));
 app.get('/multi-page-auth/api/auth-status', authStatus((req) => req.session.multiPageAuthenticated, (req) => req.session.multiPageUsername));
