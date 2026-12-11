@@ -428,7 +428,8 @@ const authWallPage = (kind, hint) => `<!DOCTYPE html>
 </body></html>`;
 
 // Same deliberate issues on every page, so a multi-page scan has repeats to dedup, plus one
-// image whose id comes from the URL (query included), so each page keeps an issue of its own.
+// unlabelled select named from the URL (query included): the only select-name issue, and one
+// grouping cannot fold, so each page keeps an issue of its own.
 // Every offending element carries an `authed-` id: an issue targeting one proves the
 // scan saw the post-login page, since the login wall has none of them.
 const authedPage = (kind, page, url) => `<!DOCTYPE html>
@@ -441,7 +442,7 @@ const authedPage = (kind, page, url) => `<!DOCTYPE html>
         <section id="scoped-region">
             <h2>Account</h2>
             <img id="authed-img" src="/favicon.ico">
-            <img id="authed-page${url.replace(/[^a-z0-9]+/gi, '-')}" src="/favicon.ico">
+            <select id="authed-page${url.replace(/[^a-z0-9]+/gi, '-')}"><option>${url.replace(/[^a-z0-9]+/gi, '-')}</option></select>
             <input id="authed-nickname" type="text" placeholder="Nickname">
             <p id="authed-low-contrast" style="color:#bbb;background:#fff;">Low contrast account note</p>
             <p id="authed-over-image" style="color:#777;background:url(/favicon.ico) repeat;">Text over an image</p>
