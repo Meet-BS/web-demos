@@ -190,8 +190,10 @@ def sparkle(x, y, r):
     return f'<path d="M{f1(x)} {f1(y - r)}Q{f1(x)} {f1(y)} {f1(x + r)} {f1(y)}Q{f1(x)} {f1(y)} {f1(x)} {f1(y + r)}Q{f1(x)} {f1(y)} {f1(x - r)} {f1(y)}Q{f1(x)} {f1(y)} {f1(x)} {f1(y - r)}z" fill="#fff"/>'
 
 
-def graffiti(W, w, h, s, calm=None, feature=()):
-    """A brick wall painted edge to edge, like a real hall of fame. s scales the pieces (1 = ~280px letters)."""
+def graffiti(W, w, h, s, calm=None, feature=(), tile=False):
+    """A brick wall painted edge to edge, like a real hall of fame. s scales the pieces (1 = ~280px letters).
+    tile: every piece is drawn again one height up and down, each right after itself, so the image repeats
+    vertically without a seam (same stacking on both sides of the join)."""
     bh = 18 * max(s, .45)
     bw, g = bh * 2.2, max(1.5, bh * .1)
     parts = [W.bricks(w, h, bh)]
@@ -235,6 +237,8 @@ def graffiti(W, w, h, s, calm=None, feature=()):
     if calm:
         cx, cy, rx, ry = calm
         parts.append(f'<ellipse cx="{f1(cx)}" cy="{f1(cy)}" rx="{f1(rx)}" ry="{f1(ry)}" fill="{INK}" opacity=".55" filter="url(#{W.blur(28)})"/>')
+    if tile:
+        parts = [p + "".join(f'<g transform="translate(0 {dy})">{p}</g>' for dy in (-h, h)) for p in parts]
     return "".join(parts)
 
 
@@ -418,9 +422,9 @@ def featured(bands):
 
 # Page background: one big wall, painted everywhere.
 seed("wall")
-# ponytail: tall enough for the home page (~4800px at 1440 wide); longer pages repeat it.
-W, w, h = Wall(), 1600, 4800
-open(os.path.join(out, "wall.svg"), "w").write(svg(W, w, h, graffiti(W, w, h, 1, feature=featured(h // 1000)), ' preserveAspectRatio="xMidYMid slice"'))
+# Longer pages repeat it, so it tiles without a seam (graffiti tile=True), and h is a whole number of brick courses (36px).
+W, w, h = Wall(), 1600, 4680
+open(os.path.join(out, "wall.svg"), "w").write(svg(W, w, h, graffiti(W, w, h, 1, feature=featured(h // 1000), tile=True), ' preserveAspectRatio="xMidYMid slice"'))
 
 # Favicon: the header's WD sticker (.brand .mark in index.html): a pink blob with a white edge, cyan offset
 # shadow, tilted -8deg. The blob is that CSS border-radius (46% 54% 42% 58% / 55% 45% 55% 45%) as four arcs.
@@ -439,7 +443,7 @@ open(os.path.join(IMG, "favicon.svg"), "w").write(fav)
 # Draw each SVG onto a canvas in headless Chrome and read the pixels back, then encode WebP.
 # ponytail: a canvas, not --screenshot. Screenshots raster in tiles, and the blend modes leave seams at the tile edges.
 CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
-SIZES = {"wall": (1280, 3840)}
+SIZES = {"wall": (1280, 3744)}  # 1600x4680 at 0.8
 PAGE = """<canvas></canvas><script>
 const img = new Image(), c = document.querySelector('canvas');
 img.onload = () => { [c.width, c.height] = %s; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); document.body.textContent = c.toDataURL(); };

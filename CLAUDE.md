@@ -75,7 +75,7 @@ cookie yellow, PDFs pink.
 - Fonts: Bangers for headings, buttons and labels on stickers; Poppins for body text; `ui-monospace`
   for selectors, codes and credentials.
 - **The wall** (`html` background in `index.html` and `css/demos.css`): `img/wall.webp`, a tall
-  1280×3840 image that scrolls with the page (`top center / max(100%, 1200px) auto repeat-y`) under a
+  1280×3744 image that scrolls with the page and repeats without a seam (`top center / max(100%, 1200px) auto repeat-y`) under a
   35% ink veil. Its words come from `WORDS` in `tools/make-images.py`; `FEATURED` and `SPOTLIGHT` each get
   one clear, fully readable spot per 1000px. A leading `~` crosses a word out. Never `position: fixed`.
 - **Posters are black-tinted glass**: 85% `--ink` over the sharp wall (`img/wall.webp`), so the wall is

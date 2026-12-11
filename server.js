@@ -977,6 +977,24 @@ app.get('/pdfs/doc:docNum.pdf', (req, res) => {
 });
 
 
+// Home page "Open in popup": after the popup closes it asks here whether the login worked.
+// 200 with the username when signed in, 401 otherwise. Basic auth checks the header the browser
+// keeps sending for /basic-auth/ after a successful login.
+const authStatus = (signedIn, username) => (req, res) => signedIn(req)
+    ? res.json({ authenticated: true, username: username(req) })
+    : res.status(401).json({ authenticated: false });
+const basicUser = (req) => {
+    const header = req.headers.authorization;
+    if (!header || !header.startsWith('Basic ')) return null;
+    const [username, password] = decodeBasicAuth(header);
+    return users[username] !== undefined && users[username] === password ? username : null;
+};
+app.get('/basic-auth/api/auth-status', authStatus(basicUser, basicUser));
+app.get('/form-auth/api/auth-status', authStatus((req) => req.session.formAuthenticated, (req) => req.session.formUsername));
+app.get('/simple-password-auth/api/auth-status', authStatus((req) => req.session.simplePasswordAuthenticated, () => undefined));
+app.get('/multi-page-auth/api/auth-status', authStatus((req) => req.session.multiPageAuthenticated, (req) => req.session.multiPageUsername));
+
+
 app.listen(PORT, () => {
     console.log(`Web Demos unified server running at http://localhost:${PORT}`);
     console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
