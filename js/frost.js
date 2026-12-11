@@ -1,6 +1,6 @@
-// Frosted cards without a live blur. Any element whose CSS sets --frost: 1 paints img/wall-frost.webp (the wall,
-// pre-blurred) as its background; this lines that image up with the page wall behind it. backdrop-filter re-blurs
-// on every scroll frame and made scrolling choppy; this runs once per layout change.
+// See-through cards without a live blur. Any element whose CSS sets --frost: 1 paints img/wall.webp under a dark
+// tint; this lines that image up with the page wall behind it. backdrop-filter re-renders on every scroll frame
+// and made scrolling choppy; this runs once per layout change.
 (() => {
     const place = () => {
         const html = document.documentElement;

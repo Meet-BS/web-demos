@@ -249,60 +249,130 @@ def seed(name): rng.seed(zlib.crc32(name.encode()))
 def field(x, y, w, fill=CREAM): return f'<rect x="{x}" y="{y}" width="{w}" height="14" rx="4" fill="{fill}" stroke="{LIGHT}"/>'
 
 
+BANG = "Impact, Arial Black, sans-serif"
+
+
+def burst(cx, cy, r1, r2, n=12, fill="#ffd60a"):
+    """A comic starburst: n spikes between radius r1 and r2."""
+    pts = " ".join(f"{cx + (r1 if i % 2 else r2) * math.cos(math.pi * i / n):.1f},{cy + (r1 if i % 2 else r2) * math.sin(math.pi * i / n):.1f}" for i in range(2 * n))
+    return f'<polygon points="{pts}" fill="{fill}" stroke="{INK}" stroke-width="3" stroke-linejoin="round"/>'
+
+
+def sparkle(x, y, r, fill=CREAM):
+    return f'<path d="M{x} {y - r}Q{x} {y} {x + r} {y}Q{x} {y} {x} {y + r}Q{x} {y} {x - r} {y}Q{x} {y} {x} {y - r}z" fill="{fill}"/>'
+
+
 def objects(ACC, HOLE=BRICK):
     O = {}
-    O["basic"] = (f'<rect x="120" y="80" width="160" height="150" rx="12" fill="{CREAM}" stroke="{MID}" stroke-width="3"/>'
-        f'<path d="M120 108h160" stroke="{MID}" stroke-width="3"/><circle cx="136" cy="94" r="4" fill="{ACC}"/><circle cx="150" cy="94" r="4" fill="{LIGHT}"/>'
-        + field(140, 124, 120) + field(140, 150, 120) +
-        f'<rect x="196" y="182" width="64" height="26" rx="6" fill="{DARK}"/><path d="M152 196a10 10 0 0 1 20 0v14h-20z" fill="none" stroke="{ACC}" stroke-width="3"/>')
-    O["form"] = (f'<rect x="130" y="70" width="140" height="170" rx="10" fill="{CREAM}" stroke="{MID}" stroke-width="3"/>'
-        f'<rect x="170" y="60" width="60" height="20" rx="6" fill="{MID}"/>'
-        + field(150, 100, 100) + field(150, 128, 100) + field(150, 156, 100) +
-        f'<rect x="150" y="190" width="100" height="28" rx="6" fill="{DARK}"/><path d="M186 204h28" stroke="{ACC}" stroke-width="3" stroke-linecap="round"/>')
-    O["simple"] = (f'<circle cx="160" cy="160" r="40" fill="none" stroke="{CREAM}" stroke-width="16"/><circle cx="160" cy="160" r="40" fill="none" stroke="{MID}" stroke-width="2"/>'
-        f'<path d="M196 150h96v24h-18v20h-20v-20h-58z" fill="{CREAM}" stroke="{MID}" stroke-width="2"/><circle cx="160" cy="160" r="9" fill="{ACC}"/>')
-    O["multipage"] = (f'<rect x="170" y="66" width="120" height="160" rx="8" fill="{LIGHT}"/>'
-        f'<rect x="145" y="78" width="120" height="160" rx="8" fill="{CREAM}" stroke="{LIGHT}" stroke-width="2"/>'
-        f'<rect x="120" y="90" width="120" height="160" rx="8" fill="{CREAM}" stroke="{MID}" stroke-width="3"/>'
-        + "".join(f'<circle cx="{146 + i * 34}" cy="120" r="11" fill="{ACC if i == 0 else LIGHT}"/><text x="{146 + i * 34}" y="125" font-family="sans-serif" font-size="13" font-weight="700" fill="{DARK if i == 0 else CREAM}" text-anchor="middle">{i + 1}</text>' for i in range(3))
-        + field(138, 150, 84) + field(138, 176, 84) + f'<rect x="138" y="206" width="84" height="24" rx="6" fill="{DARK}"/>')
-    O["otp"] = (f'<rect x="150" y="56" width="100" height="186" rx="18" fill="{DARK}" stroke="{CREAM}" stroke-width="2"/><rect x="158" y="72" width="84" height="150" rx="8" fill="{CREAM}"/>'
-        f'<rect x="185" y="62" width="30" height="5" rx="2.5" fill="{MID}"/>'
-        f'<path d="M188 100a12 12 0 0 1 24 0v12h-24z" fill="none" stroke="{DARK}" stroke-width="3"/><rect x="183" y="110" width="34" height="24" rx="4" fill="{ACC}" stroke="{DARK}" stroke-width="2"/>'
-        + "".join(f'<circle cx="{172 + i * 11}" cy="166" r="3.5" fill="{DARK}"/>' for i in range(6)) +
-        f'<rect x="170" y="186" width="60" height="20" rx="5" fill="{MID}"/>')
-    O["dlink"] = (f'<rect x="110" y="100" width="180" height="120" rx="10" fill="{CREAM}" stroke="{MID}" stroke-width="3"/>'
-        f'<path d="M112 104l88 66 88-66" fill="none" stroke="{MID}" stroke-width="3"/>'
-        f'<g transform="translate(220 70) rotate(-35)" fill="none" stroke-width="10"><g stroke="{DARK}" stroke-width="14"><rect x="-38" y="-14" width="44" height="28" rx="14"/><rect x="0" y="-14" width="44" height="28" rx="14"/></g>'
-        f'<g stroke="{ACC}"><rect x="-38" y="-14" width="44" height="28" rx="14"/><rect x="0" y="-14" width="44" height="28" rx="14"/></g></g>')
-    O["static-otp"] = ("".join(f'<rect x="{88 + i * 38}" y="120" width="30" height="42" rx="6" fill="{CREAM}" stroke="{DARK if i < 3 else LIGHT}" stroke-width="3"/>' for i in range(6))
-        + "".join(f'<text x="{103 + i * 38}" y="149" font-family="sans-serif" font-size="20" font-weight="700" fill="{DARK}" text-anchor="middle">{d}</text>' for i, d in enumerate("123"))
-        + f'<rect x="204" y="126" width="5" height="30" fill="{ACC}"/>'
-        + f'<rect x="150" y="188" width="100" height="10" rx="5" fill="{CREAM}"/>')
-    O["header"] = (f'<path d="M110 110h150l40 40-40 40h-150z" fill="{CREAM}" stroke="{MID}" stroke-width="3" stroke-linejoin="round"/>'
-        f'<circle cx="270" cy="150" r="8" fill="{HOLE}" stroke="{MID}" stroke-width="3"/>'
-        f'<rect x="128" y="132" width="40" height="12" rx="4" fill="{ACC}" stroke="{DARK}"/><rect x="174" y="132" width="64" height="12" rx="4" fill="{LIGHT}"/>'
-        f'<rect x="128" y="156" width="110" height="12" rx="4" fill="{LIGHT}"/><path d="M278 150c40-20 50-60 30-90" fill="none" stroke="{CREAM}" stroke-width="3"/>')
-    O["cookie"] = (f'<ellipse cx="200" cy="200" rx="110" ry="24" fill="{CREAM}" stroke="{LIGHT}" stroke-width="3"/>'
-        f'<circle cx="200" cy="152" r="58" fill="#f2a33a"/><circle cx="200" cy="152" r="58" fill="none" stroke="{DARK}" stroke-width="3"/>'
-        + "".join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{DARK}"/>' for x, y, r in [(180, 130, 7), (215, 122, 5), (228, 150, 7), (190, 165, 6), (210, 180, 5), (170, 155, 4)])
-        + f'<path d="M150 118c10 6 18 4 24-4" stroke="{ACC}" stroke-width="5" fill="none" stroke-linecap="round"/>')
-    O["blocking"] = (f'<rect x="100" y="70" width="200" height="160" rx="10" fill="{CREAM}" stroke="{MID}" stroke-width="3"/>'
-        + field(118, 96, 120, LIGHT) + field(118, 120, 160, LIGHT) + field(118, 144, 140, LIGHT) +
-        f'<rect x="100" y="70" width="200" height="160" rx="10" fill="{DARK}" opacity=".55"/>'
-        f'<rect x="140" y="112" width="120" height="80" rx="8" fill="{CREAM}"/><rect x="156" y="128" width="88" height="10" rx="4" fill="{LIGHT}"/>'
-        f'<rect x="176" y="160" width="48" height="20" rx="5" fill="{ACC}" stroke="{DARK}" stroke-width="2"/>')
-    O["slow"] = (f'<rect x="150" y="62" width="100" height="12" rx="4" fill="{DARK}"/><rect x="150" y="226" width="100" height="12" rx="4" fill="{DARK}"/>'
-        f'<path d="M162 74h76c0 48-30 56-30 76s30 28 30 76h-76c0-48 30-56 30-76s-30-28-30-76z" fill="{CREAM}" stroke="{MID}" stroke-width="3"/>'
-        f'<path d="M176 100h48c-6 16-16 22-24 30c-8-8-18-14-24-30zM172 220c4-24 18-30 28-34c10 4 24 10 28 34z" fill="{ACC}" stroke="{DARK}" stroke-width="2"/>')
-    O["sitemap"] = (f'<path d="M200 98v34M130 132h140M130 132v30M200 132v30M270 132v30M200 196v26M175 222h50" stroke="{CREAM}" stroke-width="4" fill="none"/>'
-        f'<rect x="172" y="70" width="56" height="34" rx="6" fill="{DARK}" stroke="{CREAM}" stroke-width="2"/>'
-        + "".join(f'<rect x="{x - 24}" y="162" width="48" height="34" rx="6" fill="{CREAM}" stroke="{MID}" stroke-width="3"/>' for x in (130, 200, 270))
-        + f'<rect x="154" y="222" width="34" height="24" rx="5" fill="{ACC}" stroke="{DARK}" stroke-width="2"/><rect x="212" y="222" width="34" height="24" rx="5" fill="{ACC}" stroke="{DARK}" stroke-width="2"/>')
-    O["pdf"] = (f'<path d="M140 66h90l40 40v136h-130z" fill="{CREAM}" stroke="{MID}" stroke-width="3" stroke-linejoin="round"/>'
-        f'<path d="M230 66v40h40" fill="{LIGHT}" stroke="{MID}" stroke-width="3" stroke-linejoin="round"/>'
-        f'<rect x="124" y="122" width="74" height="34" rx="6" fill="{ACC}" stroke="{DARK}" stroke-width="2"/><text x="161" y="146" font-family="sans-serif" font-size="18" font-weight="700" fill="{DARK}" text-anchor="middle">PDF</text>'
-        + field(158, 172, 90, LIGHT) + field(158, 196, 70, LIGHT))
+    O["basic"] = (f'<rect x="92" y="62" width="190" height="150" rx="12" fill="{CREAM}" stroke="{MID}" stroke-width="3"/>'
+        f'<path d="M92 90h190" stroke="{MID}" stroke-width="3"/>'
+        + "".join(f'<circle cx="{108 + i * 14}" cy="76" r="4.5" fill="{c}"/>' for i, c in enumerate(("#ff4d5e", "#ffd60a", "#19f5a8")))
+        + field(110, 106, 150, LIGHT) + field(110, 128, 110, LIGHT)
+        + f'<g transform="rotate(-5 230 170)"><rect x="166" y="122" width="132" height="96" rx="10" fill="{ACC}"/>'
+        f'<rect x="158" y="114" width="132" height="96" rx="10" fill="{CREAM}" stroke="{DARK}" stroke-width="3"/>'
+        f'<path d="M184 150v-10a14 14 0 0 1 28 0v10" fill="none" stroke="{DARK}" stroke-width="5"/>'
+        f'<rect x="176" y="148" width="44" height="36" rx="6" fill="{ACC}" stroke="{DARK}" stroke-width="3"/><circle cx="198" cy="163" r="4" fill="{DARK}"/><path d="M198 165v8" stroke="{DARK}" stroke-width="3"/>'
+        f'<rect x="230" y="146" width="46" height="10" rx="3" fill="{LIGHT}"/><rect x="230" y="164" width="46" height="10" rx="3" fill="{LIGHT}"/><rect x="230" y="182" width="46" height="16" rx="4" fill="{DARK}"/></g>'
+        + burst(300, 70, 22, 38) + f'<text x="300" y="80" font-family="Impact, Arial Black, sans-serif" font-size="26" fill="{DARK}" text-anchor="middle" transform="rotate(10 300 70)">401</text>'
+        + sparkle(72, 120, 9) + sparkle(318, 200, 7, ACC))
+    O["form"] = (f'<g transform="rotate(-5 190 155)"><rect x="118" y="66" width="140" height="172" rx="10" fill="{CREAM}" stroke="{DARK}" stroke-width="3"/>'
+        f'<rect x="158" y="54" width="60" height="22" rx="6" fill="{ACC}" stroke="{DARK}" stroke-width="3"/>'
+        + field(138, 98, 100) + field(138, 126, 100) + field(138, 154, 100)
+        + f'<path d="M144 105q7-7 14 0t14 0t14 0" stroke="{DARK}" stroke-width="2.5" fill="none"/>'
+        f'<path d="M145 133h1m9 0h1m9 0h1m9 0h1m9 0h1" stroke="{DARK}" stroke-width="6" stroke-linecap="round"/>'
+        f'<rect x="138" y="186" width="100" height="32" rx="6" fill="{DARK}"/><text x="188" y="209" font-family="{BANG}" font-size="18" letter-spacing="1" fill="{ACC}" text-anchor="middle">LOG IN</text></g>'
+        f'<g transform="rotate(-35 296 140)"><rect x="284" y="66" width="24" height="104" fill="#ffd60a" stroke="{DARK}" stroke-width="3"/>'
+        f'<rect x="284" y="56" width="24" height="16" rx="4" fill="#ff2e93" stroke="{DARK}" stroke-width="3"/>'
+        f'<path d="M284 170l12 26 12-26z" fill="{CREAM}" stroke="{DARK}" stroke-width="3" stroke-linejoin="round"/><path d="M292 188l4 8 4-8z" fill="{DARK}"/></g>'
+        + burst(86, 72, 20, 34, fill=ACC) + f'<text x="86" y="82" font-family="{BANG}" font-size="22" fill="{DARK}" text-anchor="middle" transform="rotate(-10 86 72)">OK!</text>'
+        + sparkle(330, 210, 9) + sparkle(84, 200, 7, ACC))
+    O["simple"] = (f'<g transform="rotate(-18 200 170)"><circle cx="140" cy="170" r="40" fill="none" stroke="{CREAM}" stroke-width="16"/><circle cx="140" cy="170" r="40" fill="none" stroke="{DARK}" stroke-width="2"/>'
+        f'<path d="M176 160h100v24h-18v22h-20v-22h-62z" fill="{CREAM}" stroke="{DARK}" stroke-width="2"/><circle cx="140" cy="170" r="10" fill="{ACC}"/></g>'
+        f'<g transform="rotate(8 284 92)"><rect x="236" y="50" width="96" height="84" fill="#ffd60a" stroke="{DARK}" stroke-width="3"/><rect x="262" y="42" width="44" height="14" fill="{CREAM}" opacity=".75"/>'
+        f'<text x="284" y="90" font-family="Marker Felt, Comic Sans MS, cursive" font-size="26" fill="{DARK}" text-anchor="middle">pa$$</text>'
+        f'<text x="284" y="118" font-family="Marker Felt, Comic Sans MS, cursive" font-size="15" fill="{DARK}" text-anchor="middle">shh!</text></g>'
+        + f'<path d="M96 96l-14-12M110 84l-6-18M82 116l-20-4" stroke="{ACC}" stroke-width="5" stroke-linecap="round"/>'
+        + sparkle(214, 64, 10) + sparkle(336, 196, 8, ACC) + sparkle(72, 214, 6))
+    O["multipage"] = ("".join(f'<g transform="rotate({r} {x} 170)"><rect x="{x - 42}" y="116" width="84" height="112" rx="8" fill="{CREAM}" stroke="{DARK}" stroke-width="3"/>'
+        f'<text x="{x}" y="196" font-family="{BANG}" font-size="58" fill="{c}" stroke="{DARK}" stroke-width="2.5" text-anchor="middle">{n}</text></g>'
+        for x, r, n, c in [(110, -9, 1, ACC), (200, -1, 2, ACC), (290, 8, 3, LIGHT)])
+        + "".join(f'<path d="M{a} 104Q{(a + b) / 2} 50 {b} 104" stroke="{CREAM}" stroke-width="4" stroke-dasharray="8 7" fill="none"/>'
+        f'<path d="M{b - 12} 92l12 12 4-16" stroke="{CREAM}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' for a, b in [(116, 194), (206, 284)])
+        + sparkle(58, 120, 8) + sparkle(352, 214, 7, ACC))
+    O["otp"] = (f'<g transform="rotate(-6 158 148)"><rect x="110" y="60" width="96" height="176" rx="18" fill="{DARK}" stroke="{LIGHT}" stroke-width="4"/><rect x="118" y="76" width="80" height="144" rx="8" fill="{CREAM}"/>'
+        f'<path d="M146 118a12 12 0 0 1 24 0v12h-24z" fill="none" stroke="{DARK}" stroke-width="3"/><rect x="141" y="126" width="34" height="26" rx="4" fill="{ACC}" stroke="{DARK}" stroke-width="2"/>'
+        + "".join(f'<circle cx="{131 + i * 11}" cy="176" r="3.5" fill="{DARK}"/>' for i in range(6))
+        + f'<rect x="128" y="194" width="60" height="18" rx="5" fill="{DARK}"/></g>'
+        f'<path d="M92 104q-10 14 0 28M78 94q-16 24 0 48M226 196q10 14 0 28" stroke="{ACC}" stroke-width="5" fill="none" stroke-linecap="round"/>'
+        f'<path d="M236 118l-18 28 40-28z" fill="{ACC}" stroke="{DARK}" stroke-width="3" stroke-linejoin="round"/>'
+        f'<rect x="216" y="56" width="152" height="64" rx="14" fill="{ACC}" stroke="{DARK}" stroke-width="3"/><path d="M238 117h24" stroke="{ACC}" stroke-width="5"/>'
+        f'<text x="292" y="99" font-family="ui-monospace, Menlo, monospace" font-size="27" font-weight="700" fill="{DARK}" text-anchor="middle">123 456</text>'
+        + sparkle(352, 170, 10) + sparkle(318, 214, 6, ACC))
+    O["dlink"] = (f'<g transform="rotate(-4 180 170)"><rect x="90" y="112" width="180" height="120" rx="10" fill="{CREAM}" stroke="{DARK}" stroke-width="3"/>'
+        f'<path d="M92 116l88 66 88-66" fill="none" stroke="{DARK}" stroke-width="3"/></g>'
+        f'<path d="M206 104l-10-18M222 100l2-22M190 112l-20-10" stroke="{CREAM}" stroke-width="4" stroke-linecap="round"/>'
+        f'<g transform="translate(262 72) rotate(-35)" fill="none" stroke-width="10"><g stroke="{DARK}" stroke-width="14"><rect x="-38" y="-14" width="44" height="28" rx="14"/><rect x="0" y="-14" width="44" height="28" rx="14"/></g>'
+        f'<g stroke="{ACC}"><rect x="-38" y="-14" width="44" height="28" rx="14"/><rect x="0" y="-14" width="44" height="28" rx="14"/></g></g>'
+        + sparkle(70, 90, 9) + sparkle(338, 112, 7, ACC))
+    O["static-otp"] = ("".join(f'<g transform="rotate({r} {79 + i * 42} 146)"><rect x="{62 + i * 42}" y="122" width="34" height="48" rx="6" fill="{CREAM}" stroke="{ACC if i == 3 else (DARK if i < 3 else LIGHT)}" stroke-width="{4 if i == 3 else 3}"/>'
+        + (f'<text x="{79 + i * 42}" y="157" font-family="{BANG}" font-size="30" fill="{DARK}" text-anchor="middle">{i + 1}</text>' if i < 3 else "")
+        + (f'<rect x="{70 + i * 42}" y="132" width="5" height="28" fill="{ACC}"/>' if i == 3 else "") + '</g>'
+        for i, r in enumerate((-6, 4, -3, 5, -4, 3)))
+        + "".join(f'<path d="M{x} 112q21-26 42 0" stroke="{CREAM}" stroke-width="3" stroke-dasharray="6 5" fill="none"/><path d="M{x + 34} 104l8 8 2-11" stroke="{CREAM}" stroke-width="3" fill="none" stroke-linecap="round"/>' for x in (79, 121, 163))
+        + f'<rect x="150" y="196" width="100" height="10" rx="5" fill="{CREAM}"/>'
+        + sparkle(64, 84, 8) + sparkle(346, 200, 7, ACC))
+    O["header"] = (f'<path d="M170 20L188 104M230 20L212 104" stroke="{ACC}" stroke-width="9" stroke-linecap="round"/>'
+        f'<g transform="rotate(7 200 170)"><rect x="186" y="96" width="28" height="18" rx="4" fill="{LIGHT}" stroke="{DARK}" stroke-width="3"/>'
+        f'<rect x="140" y="108" width="120" height="132" rx="10" fill="{CREAM}" stroke="{DARK}" stroke-width="3"/>'
+        f'<path d="M140 146v-28a10 10 0 0 1 10-10h100a10 10 0 0 1 10 10v28z" fill="{ACC}" stroke="{DARK}" stroke-width="3"/>'
+        f'<text x="200" y="136" font-family="Impact, Arial Black, sans-serif" font-size="15" letter-spacing="1" fill="{DARK}" text-anchor="middle">ALL ACCESS</text>'
+        f'<text x="200" y="192" font-family="Impact, Arial Black, sans-serif" font-size="44" fill="{DARK}" text-anchor="middle">VIP</text>'
+        + "".join(f'<rect x="{154 + i * 7}" y="204" width="{2 + i % 3}" height="22" fill="{DARK}"/>' for i in range(14)) + '</g>'
+        + sparkle(112, 120, 11) + sparkle(292, 150, 9, ACC) + sparkle(282, 98, 6) + sparkle(120, 204, 6, ACC))
+    O["cookie"] = (f'<ellipse cx="190" cy="214" rx="120" ry="22" fill="{CREAM}" stroke="{LIGHT}" stroke-width="3"/>'
+        f'<circle cx="190" cy="150" r="66" fill="#f2a33a" stroke="{DARK}" stroke-width="3"/>'
+        + "".join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#5a3214"/>' for x, y, r in [(162, 124, 8), (196, 112, 6), (172, 166, 7), (204, 150, 9), (222, 186, 6), (150, 150, 5), (186, 196, 5)])
+        + "".join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{INK}"/>' for x, y, r in [(250, 104, 22), (262, 134, 18), (238, 82, 15)])
+        + "".join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#f2a33a" stroke="{DARK}" stroke-width="1.5"/>' for x, y, r in [(286, 168, 5), (298, 190, 3.5), (272, 196, 4), (304, 158, 2.5)])
+        + f'<path d="M288 86l18-10M294 108l22 0M284 64l12-16" stroke="{ACC}" stroke-width="5" stroke-linecap="round"/>'
+        + f'<text x="318" y="70" font-family="Impact, Arial Black, sans-serif" font-size="34" fill="{ACC}" stroke="{DARK}" stroke-width="1.5" text-anchor="middle" transform="rotate(12 318 70)">NOM!</text>'
+        + sparkle(96, 96, 9) + sparkle(110, 60, 5, ACC))
+    oct_pts = " ".join(f"{200 + 30 * math.cos(math.pi / 8 + i * math.pi / 4):.1f},{138 + 30 * math.sin(math.pi / 8 + i * math.pi / 4):.1f}" for i in range(8))
+    O["blocking"] = (f'<rect x="80" y="62" width="220" height="170" rx="10" fill="{CREAM}" stroke="{DARK}" stroke-width="3"/>'
+        + field(100, 84, 140, LIGHT) + field(100, 106, 180, LIGHT) + field(100, 128, 160, LIGHT) + field(100, 150, 120, LIGHT)
+        + f'<rect x="80" y="62" width="220" height="170" rx="10" fill="{DARK}" opacity=".6"/>'
+        f'<g transform="rotate(-4 200 150)"><rect x="132" y="92" width="136" height="118" rx="10" fill="{CREAM}" stroke="{DARK}" stroke-width="3"/>'
+        f'<polygon points="{oct_pts}" fill="#ff4d5e" stroke="{DARK}" stroke-width="3"/>'
+        f'<text x="200" y="145" font-family="{BANG}" font-size="17" fill="#fff" text-anchor="middle">STOP</text>'
+        f'<rect x="172" y="178" width="56" height="22" rx="5" fill="{ACC}" stroke="{DARK}" stroke-width="2"/><text x="200" y="195" font-family="{BANG}" font-size="14" fill="{DARK}" text-anchor="middle">OK</text></g>'
+        + burst(312, 62, 26, 46) + f'<text x="312" y="69" font-family="{BANG}" font-size="18" fill="{DARK}" text-anchor="middle" transform="rotate(10 312 62)">WAIT!</text>'
+        + sparkle(56, 110, 8) + sparkle(334, 200, 7, ACC))
+    O["slow"] = (f'<g transform="translate(18 100) scale(.6)"><rect x="150" y="62" width="100" height="12" rx="4" fill="{ACC}" stroke="{DARK}" stroke-width="3"/><rect x="150" y="226" width="100" height="12" rx="4" fill="{ACC}" stroke="{DARK}" stroke-width="3"/>'
+        f'<path d="M162 74h76c0 48-30 56-30 76s30 28 30 76h-76c0-48 30-56 30-76s-30-28-30-76z" fill="{CREAM}" stroke="{DARK}" stroke-width="4"/>'
+        f'<path d="M176 100h48c-6 16-16 22-24 30c-8-8-18-14-24-30zM172 220c4-24 18-30 28-34c10 4 24 10 28 34z" fill="{ACC}" stroke="{DARK}" stroke-width="3"/></g>'
+        f'<path d="M322 212L316 172M334 212L342 174" stroke="#c6f28b" stroke-width="5" stroke-linecap="round"/>'
+        f'<rect x="196" y="208" width="152" height="26" rx="13" fill="#c6f28b" stroke="{DARK}" stroke-width="3"/>'
+        + "".join(f'<circle cx="{x}" cy="{y}" r="7" fill="{CREAM}" stroke="{DARK}" stroke-width="2.5"/><circle cx="{x + 2}" cy="{y}" r="2.5" fill="{DARK}"/>' for x, y in [(316, 170), (342, 172)])
+        + f'<circle cx="256" cy="176" r="42" fill="{ACC}" stroke="{DARK}" stroke-width="3"/>'
+        f'<path d="M256 176m-6 0a6 6 0 1 1 12 0a12 12 0 1 1 -24 0a20 20 0 1 1 40 0a28 28 0 1 1 -56 0" stroke="{DARK}" stroke-width="3" fill="none"/>'
+        + "".join(f'<text x="{x}" y="{y}" font-family="{BANG}" font-size="{f}" fill="{CREAM}" transform="rotate(-12 {x} {y})">z</text>' for x, y, f in [(300, 118, 18), (318, 92, 24), (340, 62, 32)])
+        + sparkle(70, 72, 8) + sparkle(186, 96, 6, ACC))
+    O["sitemap"] = (f'<g transform="rotate(-3 200 150)"><rect x="84" y="72" width="232" height="156" fill="#f3e3b8" stroke="{DARK}" stroke-width="3"/>'
+        f'<rect x="70" y="62" width="26" height="176" rx="13" fill="#e2c98a" stroke="{DARK}" stroke-width="3"/><rect x="304" y="62" width="26" height="176" rx="13" fill="#e2c98a" stroke="{DARK}" stroke-width="3"/>'
+        f'<path d="M116 204C150 120 196 226 236 150S272 104 282 112" stroke="{ACC}" stroke-width="5" stroke-dasharray="10 8" stroke-linecap="round" fill="none"/>'
+        + "".join(f'<circle cx="{x}" cy="{y}" r="8" fill="{CREAM}" stroke="{DARK}" stroke-width="3"/>' for x, y in [(116, 204), (176, 170), (236, 150)])
+        + f'<path d="M278 90l22 22M300 90l-22 22" stroke="#ff4d5e" stroke-width="7" stroke-linecap="round"/>'
+        + sparkle(130, 106, 14, DARK) + '</g>'
+        + sparkle(52, 90, 8) + sparkle(352, 206, 7, ACC) + sparkle(350, 70, 6))
+    O["pdf"] = (f'<g transform="rotate(4 205 150)"><path d="M140 64h90l40 40v136h-130z" fill="{CREAM}" stroke="{DARK}" stroke-width="3" stroke-linejoin="round"/>'
+        f'<path d="M230 64v40h40" fill="{LIGHT}" stroke="{DARK}" stroke-width="3" stroke-linejoin="round"/>'
+        f'<rect x="124" y="114" width="74" height="34" rx="6" fill="{ACC}" stroke="{DARK}" stroke-width="2"/><text x="161" y="138" font-family="sans-serif" font-size="18" font-weight="700" fill="{DARK}" text-anchor="middle">PDF</text>'
+        + field(158, 162, 90, LIGHT) + field(158, 214, 70, LIGHT) + '</g>'
+        f'<g transform="rotate(-12 206 196)"><rect x="142" y="180" width="128" height="34" rx="4" fill="{CREAM}" fill-opacity=".6" stroke="#ff4d5e" stroke-width="4"/>'
+        f'<text x="206" y="205" font-family="{BANG}" font-size="20" letter-spacing="1" fill="#ff4d5e" text-anchor="middle">TOP SECRET</text></g>'
+        f'<circle cx="306" cy="84" r="28" fill="#ffd60a" stroke="{DARK}" stroke-width="3"/><path d="M296 82v-8a10 10 0 0 1 20 0v8" fill="none" stroke="{DARK}" stroke-width="4"/>'
+        f'<rect x="291" y="80" width="30" height="22" rx="4" fill="{ACC}" stroke="{DARK}" stroke-width="3"/>'
+        + sparkle(82, 96, 9) + sparkle(340, 196, 7, ACC) + sparkle(96, 210, 6))
     return O
 
 
@@ -321,10 +391,10 @@ def floor(w, h, y, edge="#86808f"):
 for name in ACCENT:
     seed(name)
     W, w, h = Wall(), 400, 300
-    wall = graffiti(W, w, h - 50, .5, calm=(200, 150, 125, 95))
+    wall = f'<rect width="{w}" height="{h}" fill="{INK}"/>'  # plain black behind the object; the page keeps the wall
     obj = objects(ACCENT[name])[name]
     body = (wall + floor(w, h, h - 56, ACCENT[name])
-            + f'<ellipse cx="200" cy="{h - 58}" rx="110" ry="10" fill="{INK}" opacity=".35"/>' + obj)
+            + obj)
     open(os.path.join(out, f"{name}.svg"), "w").write(svg(W, w, h, body))
 
 FEATURED = ["Meet", "TajSets?", "DietCoke-404", "3L!!"]
@@ -389,30 +459,3 @@ for f in sorted(os.listdir(out)):
     open(png, "wb").write(base64.b64decode(re.search(r"data:image/png;base64,([A-Za-z0-9+/=]+)", dom)[1]))
     subprocess.run(["cwebp", "-quiet", "-q", "45" if name == "wall" else "60", "-m", "6", png, "-o", os.path.join(IMG, name + ".webp")], check=True)
     print("img/" + name + ".webp")
-
-# The cards' frosted glass, baked: the veiled wall, blurred, brightened and desaturated at quarter size. Cards paint it
-# lined up with the page wall (js/frost.js), so nothing is blurred live while scrolling. Same look as
-# backdrop-filter: blur(14px) brightness(1.25) saturate(.8), at a fraction of the cost.
-FROST = """<canvas></canvas><script>
-const img = new Image(), a = document.createElement('canvas'), b = document.querySelector('canvas');
-img.onload = () => {
-  [a.width, a.height] = [img.width, img.height];
-  const x = a.getContext('2d'); x.drawImage(img, 0, 0); x.fillStyle = 'rgba(13, 12, 16, .35)'; x.fillRect(0, 0, a.width, a.height);
-  [b.width, b.height] = [a.width / 4, a.height / 4];
-  const y = b.getContext('2d'); y.filter = 'blur(3px) brightness(1.25) saturate(.8)';
-  for (const dy of [-b.height, 0, b.height]) y.drawImage(a, 0, dy, b.width, b.height);  // tiles above and below: the seam blurs like the rest
-  document.body.textContent = b.toDataURL();
-};
-img.src = 'data:image/png;base64,%s';</script>"""
-page = os.path.join(out, "wall-frost.html")
-open(page, "w").write(FROST % base64.b64encode(open(os.path.join(out, "wall.png"), "rb").read()).decode())
-for attempt in range(3):
-    r = subprocess.run([CHROME, "--headless=new", "--disable-gpu", f"--user-data-dir={out}/profile", "--virtual-time-budget=20000",
-                        "--dump-dom", "file://" + page], capture_output=True, text=True)
-    if r.returncode == 0:
-        break
-r.check_returncode()
-png = os.path.join(out, "wall-frost.png")
-open(png, "wb").write(base64.b64decode(re.search(r"data:image/png;base64,([A-Za-z0-9+/=]+)", r.stdout)[1]))
-subprocess.run(["cwebp", "-quiet", "-q", "70", "-m", "6", png, "-o", os.path.join(IMG, "wall-frost.webp")], check=True)
-print("img/wall-frost.webp")

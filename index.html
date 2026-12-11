@@ -85,7 +85,7 @@
 
         /* Section titles: stickers slapped on the wall */
         h2 {
-            display: table; margin: 3.5rem 0 1.9rem; padding: .55rem 1.1rem .6rem;
+            display: table; margin: 4.5rem 0 2.5rem; padding: .55rem 1.1rem .6rem;
             background: var(--ink); color: var(--h, var(--yellow)); border: 3px solid #fff;
             box-shadow: 6px 6px 0 var(--hs, var(--pink)); transform: rotate(-1.5deg);
             font: 400 2.1rem/1 var(--display); letter-spacing: .05em; scroll-margin-top: 1rem;
@@ -96,22 +96,20 @@
         h2:nth-of-type(5n) { --h: var(--lime); --hs: var(--red); transform: rotate(-1deg); }
         h2 span { display: block; margin-top: .4rem; font: 500 .82rem/1.4 var(--font); letter-spacing: 0; color: #fff; }
 
-        .demos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 2.75rem 2rem; padding-right: .6rem; }
+        .demos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr)); gap: 3.5rem 2.75rem; padding-right: .6rem; }
 
         /* Each demo is a poster taped to the wall, in its own neon (--c, set on the card).
            The launch <a> stays a direct child of .demo-card (see note in <head>); its ::before
            covers the image, so clicking the image opens the demo too. Never transform or position
            that <a>: it would become the ::before's containing block and the image would stop clicking. */
         .demo-card {
-            position: relative; display: flex; flex-direction: column; gap: .8rem;
-            padding: .8rem .8rem 1rem; --frost: 1; background: linear-gradient(rgb(255 253 247 / .3), rgb(255 253 247 / .3)), url("/img/wall-frost.webp") var(--fx, 0) var(--fy, 0) / var(--fw, 100vw) auto repeat-y, #c9b8c8;
-            text-shadow: 0 0 1px #fff, 0 0 3px rgb(255 255 255 / .9), 0 0 6px rgb(255 255 255 / .6); --muted: #2a2730;
-            border: 3px solid var(--ink); border-radius: 3px;
+            position: relative; display: flex; flex-direction: column; gap: 1.1rem;
+            padding: 1.1rem 1.1rem 1.4rem; --frost: 1; background: linear-gradient(rgb(13 12 16 / .85), rgb(13 12 16 / .85)), url("/img/wall.webp") var(--fx, 0) var(--fy, 0) / var(--fw, 100vw) auto repeat-y, #c9b8c8;
+            color: #fff; --muted: #b9b4c4;
+            border: 3px solid var(--ink); border-radius: 4px;
             box-shadow: 8px 8px 0 var(--c, var(--pink)), 8px 8px 0 3px var(--ink);
             transform: rotate(var(--tilt, 0deg)); transition: transform .2s ease, box-shadow .2s ease;
         }
-        /* The halo is for dark text on the see-through card; filled chips and buttons have their own backgrounds. */
-        .demo-card code, .demo-card .route, .demo-card > a, .demo-card button { text-shadow: none; }
         .demo-card:nth-child(4n+1) { --tilt: -.8deg; }
         .demo-card:nth-child(4n+2) { --tilt: .6deg; }
         .demo-card:nth-child(4n+3) { --tilt: -.3deg; }
@@ -121,32 +119,29 @@
             content: ""; position: absolute; top: -13px; left: 50%; width: 88px; height: 24px; pointer-events: none;
             background: rgba(255, 255, 255, .62); border: 1px solid rgba(13, 12, 16, .18); transform: translateX(-50%) rotate(-4deg);
         }
-        .media { aspect-ratio: 4 / 3; overflow: hidden; border: 3px solid var(--ink); border-radius: 2px; background: var(--wall); }
+        .media { aspect-ratio: 4 / 3; overflow: hidden; border: 3px solid var(--ink); border-radius: 2px; background: var(--ink); }
         .media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s ease; }
         .demo-card:hover .media img { transform: scale(1.05); }
 
         h3 { display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap; font: 400 1.8rem/1.05 var(--display); letter-spacing: .04em; }
-        .info p { margin-top: .3rem; color: var(--ink); font-size: .95rem; font-weight: 500; line-height: 1.5; }
+        .info p { margin-top: .6rem; color: #e4e0ec; font-size: .95rem; font-weight: 500; line-height: 1.65; }
         .route {
-            display: inline-block; margin-top: .5rem !important; padding: .05rem .5rem;
+            display: inline-block; margin-top: .75rem !important; padding: .05rem .5rem;
             background: var(--c, var(--pink)); color: var(--ink) !important; border: 2px solid var(--ink);
             font: 600 .8rem var(--mono) !important; transform: rotate(-1deg);
         }
 
-        .status-indicator { font: 600 .8rem var(--font); letter-spacing: 0; color: var(--ink); white-space: nowrap; }
-        .status-indicator::before { content: "● "; }
-        .status-indicator.ok::before { color: #0f9f55; }
-        .status-indicator.warn::before { color: #d97a00; }
 
-        .detail { background: rgb(243 240 232 / .4); border: 2px dashed var(--ink); border-radius: 2px; padding: .75rem .9rem; font-size: .82rem; }
+        .detail { background: rgb(255 255 255 / .06); border: 2px dashed rgb(255 255 255 / .35); border-radius: 2px; padding: 1rem 1.1rem; font-size: .82rem; line-height: 1.7; }
         .detail dt { font: 400 1.15rem/1.2 var(--display); letter-spacing: .08em; }
-        .detail dd + dt { margin-top: .55rem; }
+        .detail dt + dd { margin-top: .3rem; }
+        .detail dd + dt { margin-top: .9rem; }
         .detail ul { list-style: none; }
-        code { font: .78rem var(--mono); background: var(--ink); color: #fff; padding: .05rem .35rem; border-radius: 2px; }
+        code { font: .78rem var(--mono); background: #fff; color: var(--ink); padding: .05rem .35rem; border-radius: 2px; }
         .detail code { white-space: nowrap; }
-        .creds { width: 100%; margin-top: .35rem; border-collapse: collapse; font: .92rem/1.45 var(--mono); }
+        .creds { width: 100%; margin-top: .5rem; border-collapse: collapse; font: .92rem/1.45 var(--mono); }
         .creds th { padding-bottom: .3rem; text-align: left; font: 600 .8rem var(--font); color: var(--muted); }
-        .creds td { padding: .4rem 0; border-top: 2px dotted #cfc9bd; vertical-align: top; word-break: break-all; }
+        .creds td { padding: .55rem 0; border-top: 2px dotted rgb(255 255 255 / .25); vertical-align: top; word-break: break-all; }
         .creds td:first-child:not(:last-child) { width: 52%; padding-right: .75rem; font-weight: 700; }
 
         .demo-card > a {
@@ -154,26 +149,25 @@
             display: flex; justify-content: center; align-items: center; gap: .5rem;
             min-height: 46px; padding: .5rem 1rem .4rem;
             background: var(--c, var(--pink)); color: var(--ink);
-            border: 3px solid var(--ink); border-radius: 3px; box-shadow: 4px 4px 0 var(--ink);
+            border: 3px solid var(--ink); border-radius: 3px;
             font: 400 1.35rem/1 var(--display); letter-spacing: .08em; text-decoration: none;
             transition: background-color .15s ease, color .15s ease, box-shadow .15s ease;
         }
         .demo-card > a::after { content: "→"; font: 600 1.1rem var(--font); transition: transform .2s ease; }
         .demo-card > a:hover { background: var(--ink); color: var(--c, var(--pink)); }
-        .demo-card > a:active { box-shadow: 1px 1px 0 var(--ink); }
         .demo-card > a:hover::after { transform: translateX(3px); }
-        .demo-card > a::before { content: ""; position: absolute; inset: .8rem .8rem auto; aspect-ratio: 4 / 3; }
+        .demo-card > a::before { content: ""; position: absolute; inset: 1.1rem 1.1rem auto; aspect-ratio: 4 / 3; }
 
-        .alt-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; margin-top: -.2rem; }
+        .alt-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.5rem; }
         .alt-actions a, .alt-actions button {
             display: inline-flex; align-items: center; min-height: 32px;
-            font: 600 .82rem var(--font); color: var(--ink); background: none; border: 0; cursor: pointer;
-            text-decoration: underline wavy var(--ink) 1px; text-underline-offset: 5px;
+            font: 600 .82rem var(--font); color: #fff; background: none; border: 0; cursor: pointer;
+            text-decoration: underline wavy #fff 1px; text-underline-offset: 5px;
         }
         .alt-actions a:hover, .alt-actions button:hover { text-decoration-color: var(--c, var(--pink)); text-decoration-thickness: 3px; }
 
-        .doc-links { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
-        .doc-links a { color: var(--ink); font-weight: 600; text-underline-offset: 3px; }
+        .doc-links { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
+        .doc-links a { color: #fff; font-weight: 600; text-underline-offset: 3px; }
 
         a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 7px var(--yellow); }
 
@@ -239,7 +233,7 @@
             <div class="demo-card basic" style="--c: var(--red)">
                 <div class="media"><img src="/img/basic.webp" alt="" width="400" height="300" loading="lazy"></div>
                 <div class="info">
-                    <h3>Basic Authentication <span class="status-indicator" data-health="/basic-auth/health">checking</span></h3>
+                    <h3>Basic Authentication</h3>
                     <p>HTTP Basic Auth through the browser's native login dialog, with retry and logout.</p>
                     <p class="route">/basic-auth</p>
                 </div>
@@ -267,7 +261,7 @@
             <div class="demo-card form" style="--c: var(--mint)">
                 <div class="media"><img src="/img/form.webp" alt="" width="400" height="300" loading="lazy"></div>
                 <div class="info">
-                    <h3>Form Authentication <span class="status-indicator" data-health="/form-auth/health">checking</span></h3>
+                    <h3>Form Authentication</h3>
                     <p>A custom login form backed by a session cookie, with logout.</p>
                     <p class="route">/form-auth</p>
                 </div>
@@ -297,7 +291,7 @@
             <div class="demo-card simple" style="--c: var(--cyan)">
                 <div class="media"><img src="/img/simple.webp" alt="" width="400" height="300" loading="lazy"></div>
                 <div class="info">
-                    <h3>Simple Password <span class="status-indicator" data-health="/simple-password-auth/health">checking</span></h3>
+                    <h3>Simple Password</h3>
                     <p>Password-only login: no username or email field.</p>
                     <p class="route">/simple-password-auth</p>
                 </div>
@@ -326,7 +320,7 @@
             <div class="demo-card multipage" style="--c: var(--lime)">
                 <div class="media"><img src="/img/multipage.webp" alt="" width="400" height="300" loading="lazy"></div>
                 <div class="info">
-                    <h3>Multi-Page Login <span class="status-indicator" data-health="/multi-page-auth/health">checking</span></h3>
+                    <h3>Multi-Page Login</h3>
                     <p>Email on one page, password on the next, then a dashboard.</p>
                     <p class="route">/multi-page-auth</p>
                 </div>
@@ -455,7 +449,7 @@
             <div class="demo-card blocking" style="--c: var(--yellow)">
                 <div class="media"><img src="/img/blocking.webp" alt="" width="400" height="300" loading="lazy"></div>
                 <div class="info">
-                    <h3>Blocking overlay <span class="status-indicator" data-health="/blocking-ui/health">checking</span></h3>
+                    <h3>Blocking overlay</h3>
                     <p>A first-visit overlay covers the page until the cookie is set. Lasts 7 days.</p>
                     <p class="route">/blocking-ui</p>
                 </div>
@@ -585,12 +579,6 @@
             setTimeout(hide, 6000);
         }
 
-        // Each status dot names its own health endpoint; Render cold starts show as "waking up".
-        document.querySelectorAll('[data-health]').forEach(el => {
-            fetch(el.dataset.health)
-                .then(res => { el.classList.add(res.ok ? 'ok' : 'warn'); el.textContent = res.ok ? 'up' : 'waking up'; })
-                .catch(() => { el.classList.add('warn'); el.textContent = 'waking up'; });
-        });
     </script>
 </body>
 

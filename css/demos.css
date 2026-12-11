@@ -32,58 +32,57 @@ body {
     background: transparent !important;
     color: var(--ink) !important;
     font-family: var(--font) !important;
-    line-height: 1.6;
+    line-height: 1.7;
 }
 
 /* Posters: every page's main surface */
 .login-container, .otp-container, .container:not(:has(.content-section, .section, .welcome-section, .dashboard-card)),
 .content-section, .welcome-section, .dashboard-card, .section, .card, main, .blocking-popup,
 body > div[style], body > .info {
-    /* Frosted glass, same as the home page cards: js/frost.js lines the pre-blurred wall up behind each one. */
+    /* Black-tinted glass, same as the home page cards: js/frost.js lines the wall up behind each one. */
     --frost: 1;
-    background: linear-gradient(rgb(255 253 247 / .3), rgb(255 253 247 / .3)), url("/img/wall-frost.webp") var(--fx, 0) var(--fy, 0) / var(--fw, 100vw) auto repeat-y, #c9b8c8 !important;
+    background: linear-gradient(rgb(13 12 16 / .85), rgb(13 12 16 / .85)), url("/img/wall.webp") var(--fx, 0) var(--fy, 0) / var(--fw, 100vw) auto repeat-y, var(--ink) !important;
     backdrop-filter: none !important;
-    text-shadow: 0 0 1px #fff, 0 0 3px rgb(255 255 255 / .9), 0 0 6px rgb(255 255 255 / .6);
-    color: var(--ink) !important;
+    color: #fff !important;
     border: 3px solid var(--ink) !important;
-    border-radius: 3px !important;
+    border-radius: 4px !important;
     box-shadow: 8px 8px 0 var(--accent), 8px 8px 0 3px var(--ink) !important;
 }
-.login-container, .otp-container, .container:not(:has(.content-section, .section, .welcome-section, .dashboard-card)) { padding: 2.25rem !important; }
+.login-container, .otp-container, .container:not(:has(.content-section, .section, .welcome-section, .dashboard-card)) { padding: 2.5rem !important; }
 .container:has(.content-section, .section, .welcome-section, .dashboard-card) { background: none !important; box-shadow: none !important; }
 
 /* Pages with no wrapper at all (the header and cookie login walls): the body is the poster. */
 body:not(:has(> div, > main, > nav)) {
     max-width: 34rem; margin: 10vh auto !important; padding: 2.5rem !important;
     --frost: 1;
-    background: linear-gradient(rgb(255 253 247 / .3), rgb(255 253 247 / .3)), url("/img/wall-frost.webp") var(--fx, 0) var(--fy, 0) / var(--fw, 100vw) auto repeat-y, #c9b8c8 !important;
-    text-shadow: 0 0 1px #fff, 0 0 3px rgb(255 255 255 / .9), 0 0 6px rgb(255 255 255 / .6);
-    border: 3px solid var(--ink); border-radius: 3px;
+    background: linear-gradient(rgb(13 12 16 / .85), rgb(13 12 16 / .85)), url("/img/wall.webp") var(--fx, 0) var(--fy, 0) / var(--fw, 100vw) auto repeat-y, var(--ink) !important;
+    border: 3px solid var(--ink); border-radius: 4px; color: #fff !important;
     box-shadow: 8px 8px 0 var(--accent), 8px 8px 0 3px var(--ink);
 }
-main { max-width: 52rem; margin: 3rem auto; padding: 2rem 2.25rem; }
+main { max-width: 52rem; margin: 3.5rem auto; padding: 2.5rem 2.75rem; }
 
 /* Type */
 h1, h2, h3, h4 {
-    color: var(--ink) !important;
+    color: #fff !important;
     font-family: var(--display) !important;
     font-weight: 400 !important;
     letter-spacing: .04em;
     line-height: 1.1;
-    text-shadow: 2px 2px 0 var(--accent) !important;
+    text-shadow: none !important;
 }
-h1, h2, h3, h4, hr { border-color: var(--ink) !important; }
+h1 { color: var(--accent) !important; }  /* page title in the page's neon: solid colour reads on the dark glass, a neon shadow under white text blurred */
+h1, h2, h3, h4, hr { border-color: rgb(255 255 255 / .35) !important; }
 h1 { font-size: 2.3rem !important; }
 h2 { font-size: 1.7rem !important; }
 h3 { font-size: 1.35rem !important; }
-p, li, .subtitle, .step-tag, .sent-to, .resend, .card-content, .stat-label, .popup-text { color: #2a2730; font-weight: 500; }
-/* The glow is for dark text on glass; filled controls and dark bars have their own backgrounds. */
+p, li, .subtitle, .step-tag, .sent-to, .resend, .card-content, .stat-label, .popup-text { color: #e4e0ec !important; font-weight: 500; }
+/* The shadow is for light text on the see-through glass; filled controls and dark bars have their own backgrounds. */
 :is(button, input, textarea, select, code, th, .btn, .back-btn, .navbar, .header, .error, [class*=status-], .step) { text-shadow: none; }
-strong, b { color: var(--ink); }
-a { color: var(--ink); text-decoration-color: var(--ink); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+strong, b { color: #fff; }
+a { color: #fff; text-decoration-color: currentColor; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 a:hover { text-decoration-color: var(--accent); }
-a[style] { color: var(--ink) !important; }
-code { font-family: var(--mono); background: var(--ink) !important; color: #fff !important; border-radius: 2px; padding: .05rem .35rem; }
+a[style]:not(.btn) { color: #fff !important; }
+code { font-family: var(--mono); background: #fff !important; color: var(--ink) !important; border-radius: 2px; padding: .05rem .35rem; }
 
 /* Dark bars: the secure-area navbars, the dashboard header and the sitemap intro */
 .navbar, .header {
@@ -100,7 +99,7 @@ code { font-family: var(--mono); background: var(--ink) !important; color: #fff 
 .header { padding: 1.25rem 1.5rem !important; }
 
 /* Forms */
-label { color: var(--ink) !important; font-weight: 600 !important; font-size: .9rem; }
+label { color: #fff !important; font-weight: 600 !important; font-size: .9rem; }
 input:is([type=text], [type=password], [type=email], [type=url], [type=tel], [type=number], :not([type])), textarea, select, .otp-box {
     border: 3px solid var(--ink) !important;
     border-radius: 3px !important;
@@ -121,7 +120,7 @@ button:not([class]) {
     color: var(--ink);
     border: 3px solid var(--ink);
     border-radius: 3px;
-    box-shadow: 3px 3px 0 var(--ink);
+    box-shadow: none;
     font: 600 .9rem var(--font);
     min-height: 40px;
     padding: .35rem .9rem;
@@ -132,7 +131,7 @@ button:not([class]) {
     color: var(--ink) !important;
     border: 3px solid var(--ink) !important;
     border-radius: 3px !important;
-    box-shadow: 4px 4px 0 var(--ink) !important;
+    box-shadow: none !important;
     font-family: var(--display) !important;
     font-weight: 400 !important;
     font-size: 1.25rem !important;
@@ -149,7 +148,7 @@ button:not([class]) {
     color: var(--ink) !important;
     border: 3px solid var(--ink) !important;
     border-radius: 3px !important;
-    box-shadow: 4px 4px 0 var(--ink) !important;
+    box-shadow: none !important;
     font-family: var(--font);
     font-weight: 600;
     text-decoration: none;
@@ -166,15 +165,16 @@ div.back-btn:has(> a) { background: none !important; border: 0 !important; box-s
 .demo-credentials, .demo-info, .demo-accounts, .demo-passwords, .info, .code-hint, .otp-hint,
 .demo-explanation, .welcome-back, .secure-message, .user-info, .stat-item, .terms-content,
 .code-block, .test-matrix, .copy-container, .endpoint-card, main section {
-    background: color-mix(in srgb, var(--tint) 40%, transparent) !important;
-    color: var(--ink) !important;
-    border: 2px dashed var(--ink) !important;
+    background: rgb(255 255 255 / .06) !important;
+    color: #fff !important;
+    border: 2px dashed rgb(255 255 255 / .35) !important;
     border-radius: 2px !important;
     box-shadow: none !important;
 }
-main section { margin-top: 1.25rem; padding: 1rem 1.25rem; }
+main section { margin-top: 1.75rem; padding: 1.25rem 1.5rem; }
+p + p, p + ul, ul + p { margin-top: .75rem; }
 .demo-credentials h3, .secure-message h2 { font-size: 1.1rem !important; text-shadow: none !important; }
-.stat-number { color: var(--ink) !important; font-family: var(--display); text-shadow: 2px 2px 0 var(--accent); }
+.stat-number { color: var(--accent) !important; font-family: var(--display); }
 
 /* States */
 .error, .status-blocked, .status-401 {
@@ -189,7 +189,7 @@ main section { margin-top: 1.25rem; padding: 1rem 1.25rem; }
     border: 2px solid var(--ink) !important;
     border-radius: 2px !important;
 }
-.status, .timer { color: var(--ink) !important; font-weight: 600; }
+.status, .timer { color: #fff !important; font-weight: 600; }
 
 /* Multi-page step pills */
 .step { border: 3px solid var(--ink) !important; font-family: var(--display); }
@@ -201,14 +201,22 @@ main section { margin-top: 1.25rem; padding: 1rem 1.25rem; }
 
 /* Tables (sitemap) */
 th { background: var(--ink) !important; color: #fff !important; font-family: var(--display); font-weight: 400; letter-spacing: .06em; }
-td { border-color: #cfc9bd !important; }
-tr:nth-child(even) td { background: #f6f3ec !important; }
+td { color: #fff; border-color: rgb(255 255 255 / .2) !important; }
+tr:nth-child(even) td { background: rgb(255 255 255 / .05) !important; }
 
 /* Iframe demo */
 iframe { border: 3px solid var(--ink) !important; border-radius: 3px !important; box-shadow: 8px 8px 0 var(--accent) !important; }
-#home-icon span { background: var(--accent) !important; border: 3px solid var(--ink) !important; box-shadow: 3px 3px 0 var(--ink) !important; }
+#home-icon span { background: var(--accent) !important; border: 3px solid var(--ink) !important; box-shadow: none !important; }
 #home-icon svg { stroke: var(--ink) !important; }
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* Page-level leftovers that assumed light glass: these keep their markup, only the colours follow the dark cards. */
+a[style].back-btn, a.btn.back-btn, .btn.back-btn { color: var(--ink) !important; }
+.info b, .info strong { color: #fff; }
+div[style*="#f8f9fa"], div[style*="#e3f2fd"] { background: rgb(255 255 255 / .06) !important; border: 2px dashed rgb(255 255 255 / .35); }
+.url, .url * { color: var(--ink) !important; text-shadow: none; }  /* sitemap URL boxes keep their white background */
+legend { color: #fff !important; }
+.test-matrix, .test-matrix table, .test-matrix tr { background: none !important; }
