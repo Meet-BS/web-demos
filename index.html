@@ -479,6 +479,21 @@
                     <a href="/iframe-demo.html?url=slow">Open in iframe</a>
                 </div>
             </div>
+            <div class="demo-card viewport" style="--c: var(--purple)">
+                <div class="media"><img src="/img/viewport.webp" alt="" width="400" height="300" loading="lazy"></div>
+                <div class="info">
+                    <h3>Viewport echo</h3>
+                    <p>Writes the window size into the page's HTML, so a DOM snapshot shows its viewport.</p>
+                    <p class="route">/viewport-echo</p>
+                </div>
+                <dl class="detail">
+                    <dt>Attributes</dt>
+                    <dd><code>html[data-viewport-width]</code> <code>html[data-viewport-height]</code></dd>
+                    <dt>Selectors</dt>
+                    <dd><code>#viewport-size</code> <code>#viewport-img</code> (no alt, on purpose)</dd>
+                </dl>
+                <a href="/viewport-echo" class="demo-btn">Open demo</a>
+            </div>
         </div>
 
         <h2 id="files">Sitemaps &amp; PDFs<span>Discovery inputs for sitemap mode and PDF scans.</span></h2>

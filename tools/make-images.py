@@ -361,6 +361,15 @@ def objects(ACC, HOLE=BRICK):
         f'<path d="M256 176m-6 0a6 6 0 1 1 12 0a12 12 0 1 1 -24 0a20 20 0 1 1 40 0a28 28 0 1 1 -56 0" stroke="{DARK}" stroke-width="3" fill="none"/>'
         + "".join(f'<text x="{x}" y="{y}" font-family="{BANG}" font-size="{f}" fill="{CREAM}" transform="rotate(-12 {x} {y})">z</text>' for x, y, f in [(300, 118, 18), (318, 92, 24), (340, 62, 32)])
         + sparkle(70, 72, 8) + sparkle(186, 96, 6, ACC))
+    O["viewport"] = (f'<rect x="70" y="70" width="200" height="132" rx="8" fill="{CREAM}" stroke="{DARK}" stroke-width="4"/>'
+        f'<rect x="84" y="84" width="172" height="104" fill="{LIGHT}" stroke="{DARK}" stroke-width="2"/>'
+        f'<path d="M150 202v22M120 228h100" stroke="{DARK}" stroke-width="5" stroke-linecap="round"/>'
+        f'<rect x="250" y="112" width="70" height="124" rx="12" fill="{CREAM}" stroke="{DARK}" stroke-width="4"/>'
+        f'<rect x="259" y="128" width="52" height="88" fill="{ACC}" stroke="{DARK}" stroke-width="2"/>'
+        f'<circle cx="285" cy="226" r="4" fill="{DARK}"/>'
+        f'<path d="M98 136h144M106 128l-8 8l8 8M234 128l8 8l-8 8" stroke="{ACC}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+        f'<path d="M285 140v64M277 148l8-8l8 8M277 196l8 8l8-8" stroke="{DARK}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+        + sparkle(60, 64, 8) + sparkle(338, 96, 7, ACC) + sparkle(96, 230, 6))
     O["sitemap"] = (f'<g transform="rotate(-3 200 150)"><rect x="84" y="72" width="232" height="156" fill="#f3e3b8" stroke="{DARK}" stroke-width="3"/>'
         f'<rect x="70" y="62" width="26" height="176" rx="13" fill="#e2c98a" stroke="{DARK}" stroke-width="3"/><rect x="304" y="62" width="26" height="176" rx="13" fill="#e2c98a" stroke="{DARK}" stroke-width="3"/>'
         f'<path d="M116 204C150 120 196 226 236 150S272 104 282 112" stroke="{ACC}" stroke-width="5" stroke-dasharray="10 8" stroke-linecap="round" fill="none"/>'
@@ -383,7 +392,8 @@ def objects(ACC, HOLE=BRICK):
 # One neon per demo: the same colour as the demo's page accent and landing card.
 ACCENT = {"basic": "#ff4d5e", "form": "#19f5a8", "simple": "#00e0ff", "multipage": "#b8ff1f", "otp": "#ff2e93",
           "dlink": "#ff8a00", "static-otp": "#a46bff", "header": "#b8ff1f", "cookie": "#ffd60a",
-          "blocking": "#ffd60a", "slow": "#ff8a00", "sitemap": "#00e0ff", "pdf": "#ff2e93"}
+          "blocking": "#ffd60a", "slow": "#ff8a00", "sitemap": "#00e0ff", "pdf": "#ff2e93",
+          "viewport": "#a46bff"}
 
 
 def floor(w, h, y, edge="#86808f"):
