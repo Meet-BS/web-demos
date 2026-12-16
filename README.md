@@ -70,6 +70,7 @@ elements.
 |---|---|---|
 | Blocking overlay | `/blocking-ui` | First-visit overlay until the `existingUser` cookie is set (7 days) |
 | Slow page | `/slow` | Responds after `?delay=<ms>`, default 30 s |
+| Viewport echo | `/viewport-echo` | Writes the window size to `html[data-viewport-width]` / `[data-viewport-height]`; `#viewport-img` has no alt on purpose |
 | Iframe | `/iframe-demo.html?url=<page>` | Loads a demo inside an iframe |
 
 ### Sitemaps and PDFs

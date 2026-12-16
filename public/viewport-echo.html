@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Viewport Echo</title>
+    <style>
+        body { text-align: center; padding: 50px 16px; }
+        .container { max-width: 420px; margin: 0 auto; padding: 30px; }
+    </style>
+    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Poppins:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="/css/demos.css">
+    <script src="/js/frost.js" defer></script>
+    <style>:root { --accent: var(--purple); }</style>
+</head>
+<body>
+    <div class="container">
+        <h1>Viewport Echo</h1>
+        <p>This page writes the browser window's size into its own HTML, so a DOM snapshot of it shows the viewport it was taken at.</p>
+        <p>Viewport: <code id="viewport-size">unknown</code></p>
+        <!-- Deliberate a11y issue (no alt), so a scan of this page always reports an element to snapshot. -->
+        <img id="viewport-img" src="/img/favicon.svg" width="48" height="48">
+    </div>
+    <script>
+        // Sets <html data-viewport-width / data-viewport-height> in CSS pixels, on load and on resize.
+        const echo = () => {
+            const root = document.documentElement;
+            root.dataset.viewportWidth = String(window.innerWidth);
+            root.dataset.viewportHeight = String(window.innerHeight);
+            document.getElementById('viewport-size').textContent = `${window.innerWidth} x ${window.innerHeight}`;
+        };
+        echo();
+        addEventListener('resize', echo);
+    </script>
+</body>
+</html>

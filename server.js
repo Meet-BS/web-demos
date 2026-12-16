@@ -962,6 +962,11 @@ app.get('/simple-password-auth/health', (req, res) => {
     res.json({ status: 'ok', service: 'simple-password-auth', port: PORT });
 });
 
+// Viewport echo: writes the window size into <html data-viewport-width / -height> for snapshot checks
+app.get('/viewport-echo', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public/viewport-echo.html'));
+});
+
 // Route to simulate a slow-loading page
 app.get('/slow', (req, res) => {
     const delay = parseInt(req.query.delay) || 30000; // Default delay is 30 seconds
